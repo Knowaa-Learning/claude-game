@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>יום בחיים של מפתחי הדרכה</title>
+<title>אני וקלוד</title>
 <style>
   /* Layout: a full-screen pre-rendered diorama (1024x1536 stage) with layered, code-animated characters.
      The interface floats above it: title and clock on top, skills at the bottom, cards in the middle.
@@ -24,9 +24,33 @@
   [hidden] { display: none !important; }
 
   #view { position: fixed; inset: 0; overflow: hidden; direction: ltr; }
-  #stage { position: absolute; left: 0; top: 0; width: 1024px; height: 1536px; transform-origin: 0 0;
-           background: url(kitchen.webp) 0 0 / 1024px 1536px no-repeat; }
-  #stage > * { position: absolute; }
+  #stage { position: absolute; left: 0; top: 0; width: 1024px; height: 1536px; transform-origin: 0 0; }
+  #stage > *, #kitchen > *, #kitchenTop > * { position: absolute; }
+  #kitchenTop { left: 0; top: 0; width: 0; height: 0; }
+  /* the kitchen and everything that belongs to it; shown only while the scene plays */
+  #kitchen { left: 0; top: 0; width: 1024px; height: 1536px; background: url(kitchen.webp) 0 0 / 1024px 1536px no-repeat; }
+
+  /* opening screen: the key art fills a phone-shaped column; the start button is a real control laid over it */
+  #splash { position: fixed; inset: 0; background: #16323d; display: grid; place-items: center; overflow: hidden; }
+  #splashCol { position: relative; overflow: hidden; }
+  #splashArt { position: absolute; inset: 0; background: #1f4a58 url(splash.webp) 71% 50% / cover no-repeat; transform-origin: 50% 38%; animation: drift 9s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: scale(1); } to { transform: scale(1.045); } }
+  .mote { position: absolute; width: 1.1em; height: 1.1em; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 232, 170, .75), rgba(255, 232, 170, 0)); opacity: 0; animation: mote 7s linear infinite; pointer-events: none; }
+  @keyframes mote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(2.5em, -9em); opacity: 0; } }
+  #goStart { position: absolute; left: 50%; top: 62%; margin: 0; padding: .34em 1.5em .4em 1.2em; border: 0; border-radius: 2em; cursor: pointer;
+             font: 800 2.1em/1.1 var(--font); color: #4a2410; background: #f7a31c; white-space: nowrap; direction: rtl;
+             box-shadow: inset 0 .1em 0 rgba(255, 255, 255, .5), inset 0 -.16em 0 rgba(160, 70, 0, .32), 0 .2em 0 #b85f0c, 0 .5em .7em rgba(0, 0, 0, .32);
+             transform: translate(-50%, 0); animation: startpulse 1.3s ease-in-out infinite alternate; }
+  #goStart::before { content: ""; display: inline-block; width: 0; height: 0; margin-inline-end: .4em; vertical-align: -.06em; border-style: solid; border-width: .38em 0 .38em .62em; border-color: transparent transparent transparent #4a2410; }
+  #goStart:active { animation: none; transform: translate(-50%, .12em) scale(.98); }
+  #goStart:focus-visible { outline: .12em solid #fff; outline-offset: .15em; }
+  @keyframes startpulse { from { transform: translate(-50%, 0) scale(1); } to { transform: translate(-50%, 0) scale(1.06); } }
+
+  /* choose-your-character backdrop: a plain wall and a floor, nothing else */
+  #backdrop { position: fixed; inset: 0; background: linear-gradient(to bottom, #1f4a58 0, #24566a var(--floor, 72%), #c9853f var(--floor, 72%), #b06f2f 100%); }
+  #backdrop::after { content: ""; position: absolute; left: 0; right: 0; top: var(--floor, 72%); height: 6px; background: rgba(255, 220, 160, .35); }
+  #wipe { position: fixed; inset: 0; background: #16323d; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+  #wipe.on { opacity: 1; pointer-events: auto; }
   #stage { --phone-shape: polygon(712px 658px, 717px 648px, 730px 644px, 750px 643px, 770px 646px, 788px 649px, 800px 653px, 805px 660px, 806px 670px, 803px 680px, 799px 700px, 795px 720px, 792px 740px, 788px 760px, 784px 780px, 781px 798px, 689px 798px, 688px 780px, 692px 760px, 696px 740px, 700px 720px, 704px 700px, 708px 680px, 711px 664px);
            --screen-shape: polygon(722px 661px, 725px 656.5px, 732px 654px, 748px 653.5px, 764px 656.5px, 780px 658.5px, 789px 660.5px, 794px 664px, 795.5px 670px, 793px 680px, 789px 700px, 785px 720px, 782px 740px, 778px 760px, 774px 780px, 772.5px 789px, 769px 796px, 713px 797px, 702px 794px, 698px 788px, 698px 780px, 702px 760px, 706px 740px, 710px 720px, 714px 700px, 718px 680px, 721px 664px); }
 
@@ -119,8 +143,10 @@
             text-shadow: .045em .045em 0 var(--ink), -.02em -.02em 0 var(--ink), .02em -.02em 0 var(--ink), -.02em .02em 0 var(--ink); }
   .logo.sm small { font-size: .62em; } .logo.sm b { font-size: 2.1em; }
   .lead { margin: .5em auto 0; max-width: 19em; font-size: 1em; line-height: 1.4; color: var(--ink-soft); text-wrap: balance; }
-  h1.ask { margin: .15em 0 0; font: 700 2.6em/1 var(--display); color: var(--ink); }
-  .pre { font-size: .82em; font-weight: 700; color: var(--ink-soft); }
+  h1.ask { margin: .1em 0 0; font: 700 3em/1 var(--display); color: #fff3e0; }
+  .pre { font-size: .9em; font-weight: 800; color: #ffb654; }
+  #scPick .lead { color: #d7e6ea; }
+  #hlogo { height: 4.2em; width: auto; display: inline-block; vertical-align: top; margin-top: -.5em; }
   .fine { margin: .55em 0 0; font-size: .78em; color: var(--ink-soft); }
 
   .btn { display: inline-block; border: .14em solid var(--ink); border-radius: 2em; background: var(--accent); color: #fff; font-weight: 800; font-size: 1.15em; padding: .42em 1.7em;
@@ -171,8 +197,10 @@
 </style>
 </head>
 <body>
+<div id="backdrop" hidden></div>
 <div id="view">
 <div id="stage">
+  <div id="kitchen" hidden>
   <svg id="mugMark" viewBox="0 0 91 101" aria-hidden="true"><path id="gadaIcon" fill-rule="evenodd" d=""/></svg>
   <svg id="frameMark" viewBox="0 0 305.101 101.385" aria-hidden="true"><path id="gadaFull" fill-rule="evenodd" d=""/></svg>
   <div id="phonePatch"></div>
@@ -197,33 +225,31 @@
       </div>
     </div>
   </div>
+  </div>
   <div id="chars"></div>
+  <div id="kitchenTop" hidden>
   <div id="halo"><i></i></div>
   <div id="phoneHit" role="button" aria-label="הטלפון מצלצל"></div>
   <div class="tip tr" id="tipPhone"></div>
   <div class="tip" id="tipCrit"></div>
+  </div>
   <div id="heldLayer"></div>
 </div>
 </div>
 
+<div id="splash">
+  <div id="splashCol">
+    <div id="splashArt" role="img" aria-label="אני וקלוד, יום בחיי מפתח למידה"></div>
+    <div class="mote" style="left:18%;top:52%"></div><div class="mote" style="left:62%;top:60%;animation-delay:2.2s"></div><div class="mote" style="left:38%;top:74%;animation-delay:4.1s"></div><div class="mote" style="left:78%;top:44%;animation-delay:5.5s"></div>
+    <button type="button" id="goStart">התחל</button>
+  </div>
+</div>
 <div id="dim"></div>
 <div id="ui">
-  <!-- opening screen -->
-  <div class="screen" id="scWelcome">
-    <div class="top">
-      <div class="logo"><small>יום בחיים של</small><b>מפתחי הדרכה</b></div>
-    </div>
-    <div class="bottom">
-      <p class="lead" style="margin-bottom:.7em">יום עבודה אחד. Claude אחד שמסתתר. ארבעה סקילים לאסוף.</p>
-      <button type="button" class="btn" id="goStart">מתחילים</button>
-      <p class="fine">2 דקות של משחק. עולם של אפשרויות.</p>
-    </div>
-  </div>
-
   <!-- choose your character -->
   <div class="screen" id="scPick" hidden>
     <div class="top">
-      <div class="pre">יום בחיים של מפתחי הדרכה</div>
+      <div class="pre">אני וקלוד</div>
       <h1 class="ask">אז מי אתם היום?</h1>
       <p class="lead" style="margin-top:.2em">בחרו דמות ובואו נתחיל.</p>
     </div>
@@ -237,7 +263,7 @@
   <div class="screen" id="scGame" hidden>
     <div class="top">
       <div id="clock" aria-label="השעה"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span id="clockT">07:30</span></div>
-      <div class="logo sm"><small>יום בחיים של</small><b>מפתחי הדרכה</b></div>
+      <img id="hlogo" alt="אני וקלוד, יום בחיי מפתח למידה">
     </div>
     <div class="bottom">
       <div id="skills" aria-label="סקילים">
@@ -279,6 +305,7 @@
     </div>
   </div>
 </div>
+<div id="wipe"></div>
 <div id="dbg" hidden></div>
 
 <script>
@@ -335,6 +362,8 @@
     ui.style.left = ((w - uw) / 2) + 'px'; ui.style.width = uw + 'px'; ui.style.fontSize = Math.max(13, Math.min(22, uw / 23)) + 'px';
     // Keep the interface close to the diorama instead of pinning it to the screen edges: on a phone the very top and
     // bottom of the screen can sit under the browser's or the host app's own bars.
+    var cw = Math.min(w, h * 941 / 1672), col = $('splashCol'); col.style.width = cw + 'px'; col.style.height = h + 'px'; col.style.fontSize = (cw / 20) + 'px';
+    $('backdrop').style.setProperty('--floor', (y + 1120 * s) + 'px');
     var ext = Math.min(y, 64); ui.style.top = (y - ext) + 'px'; ui.style.bottom = (y - ext) + 'px';
   }
   window.addEventListener('resize', fit);
@@ -359,7 +388,7 @@
   };
   var charsLayer = $('chars');
   function makeHuman(name, seed) {
-    var R = CHARS[name], H = { name: name, x: 0, y: 0, k: 0.34, alpha: 1, tx: 0, ty: 0, tk: 0.34, talpha: 1, look: 0, lookTarget: 0, lookHold: null, nextLook: 1 + seed, blinkAt: 1 + seed * 1.7, blink: -1, jump: -1, seed: seed };
+    var R = CHARS[name], H = { name: name, x: 0, y: 0, k: 0.34, alpha: 1, tx: 0, ty: 0, tk: 0.34, talpha: 1, look: 0, lookTarget: 0, lookHold: null, nextLook: 1 + seed, blinkAt: 1 + seed * 1.7, blink: -1, jump: -1, seed: seed, sized: 0 };
     H.shadow = mk('hshadow', charsLayer); H.ring = mk('hring', charsLayer);
     var root = H.root = mk('human', charsLayer); root.style.setProperty('--img', 'url(' + R.img + ')'); root.style.setProperty('--img2', 'url(' + R.img2 + ')');
     var b = H.body = mk('hb', root), el = H.el = {};
@@ -400,6 +429,11 @@
       H.shadow.style.transform = 'translate(' + H.x + 'px,' + (H.y + 6) + 'px) scale(' + sh + ')'; H.shadow.style.opacity = H.alpha * (0.5 + 0.5 * (1 + jy * H.k / 150));
       H.ring.style.left = H.x + 'px'; H.ring.style.top = (H.y + 6) + 'px';
       H.hit.style.left = H.x + 'px'; H.hit.style.top = H.y + 'px';
+      if (Math.abs(H.k - H.sized) > 0.004) {
+        H.sized = H.k; var m = H.k / 0.37;
+        H.ring.style.width = (300 * m) + 'px'; H.ring.style.height = (96 * m) + 'px'; H.ring.style.margin = (-48 * m) + 'px 0 0 ' + (-150 * m) + 'px';
+        H.hit.style.width = (620 * H.k) + 'px'; H.hit.style.height = (1500 * H.k) + 'px'; H.hit.style.margin = (-1480 * H.k) + 'px 0 0 ' + (-310 * H.k) + 'px';
+      }
       if (H.blink < 0 && t > H.blinkAt) H.blink = 0;
       if (H.blink >= 0) { H.blink += dt; if (H.blink >= 0.13) { H.blink = -1; H.blinkAt = t + (Math.random() < 0.2 ? 0.3 : 2.2 + Math.random() * 3); } }
       H.blinkEl.style.opacity = H.blink >= 0 ? 1 : 0;
@@ -407,7 +441,7 @@
     return H;
   }
   var people = { woman: makeHuman('woman', 0), man: makeHuman('man', 0.6) };
-  var SPOT_PICK = { woman: [278, 1066, 0.38], man: [532, 1078, 0.38] }, SPOT_PLAY = [385, 1062, 0.37];
+  var SPOT_PICK = { woman: [300, 1240, 0.60], man: [724, 1240, 0.60] }, SPOT_PLAY = [385, 1062, 0.37];
   var chosen = 'woman', hero = people.woman;
 
   // Wording that addresses the player follows the avatar they chose.
@@ -473,7 +507,7 @@
     cEl.cLegL.style.transform = 'rotate(' + lL + 'deg)'; cEl.cLegR.style.transform = 'rotate(' + lR + 'deg)';
   }
   function nextSpot() {
-    var i, n = cs.walls ? 2 : SPOTS.length;   // before the game starts he only peeks over the walls
+    var i, n = SPOTS.length;
     if (forced) { for (i = 0; i < SPOTS.length; i++) if (SPOTS[i].name === forced[1]) break; if (i === SPOTS.length) i = 0; }
     else { do { i = Math.floor(Math.random() * n); } while (i === cs.last); }
     cs.last = i; cs.spot = SPOTS[i]; cs.k = cs.spot.k;
@@ -517,7 +551,7 @@
       if (cs.mode === 'stay') face(cs.t > cs.blinkAt && cs.t < cs.blinkAt + 0.13 ? 'blink' : 'idle');
       if (cs.mode === 'in' && cs.t >= 0.32) { cs.mode = 'stay'; cs.t = 0; cs.blinkAt = 0.6 + Math.random() * 0.9; }
       else if (cs.mode === 'stay' && cs.t >= 2.6 && !holdPeek) { cs.mode = 'out'; cs.t = 0; face('idle'); }
-      else if (cs.mode === 'out' && cs.t >= 0.22) { cs.mode = 'wait'; cs.t = -(0.35 + Math.random() * 0.4) - (cs.walls ? 1.2 : 0); }
+      else if (cs.mode === 'out' && cs.t >= 0.22) { cs.mode = 'wait'; cs.t = -(0.35 + Math.random() * 0.4); }
       return;
     }
 
@@ -573,7 +607,21 @@
   function fmt(m) { var h = Math.floor(m / 60), mm = Math.round(m % 60); return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
   function show(id) { ['card1', 'card2', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) { s[i].className = 'slot'; s[i].innerHTML = LOCK; } }
-  function screen(name) { $('scWelcome').hidden = name !== 'welcome'; $('scPick').hidden = name !== 'pick'; $('scGame').hidden = name !== 'game'; }
+  var kitchenReady = false;
+  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; $('hlogo').src = 'logo.webp'; }
+  function screen(name) {
+    $('splash').hidden = name !== 'welcome'; $('backdrop').hidden = name !== 'pick';
+    $('kitchen').hidden = $('kitchenTop').hidden = name !== 'game';
+    $('scPick').hidden = name !== 'pick'; $('scGame').hidden = name !== 'game';
+    document.documentElement.style.background = document.body.style.background = name === 'game' ? '' : '#16323d';
+    if (name !== 'welcome') loadKitchen();
+  }
+  // scene changes happen behind a short full-screen fade, so nothing has to cross-fade (cheap on phones)
+  var wipeEl = $('wipe'), wiping = false;
+  function wipe(fn) {
+    if (wiping) return; wiping = true; wipeEl.classList.add('on');
+    setTimeout(function () { fn(); setTimeout(function () { wipeEl.classList.remove('on'); wiping = false; }, 60); }, 210);
+  }
   function setPhase(p) {
     G.phase = p; G.t = 0; G.idle = 0;
     screen(p === 'welcome' ? 'welcome' : p === 'pick' ? 'pick' : 'game');
@@ -586,25 +634,25 @@
     for (k in people) { people[k].hit.style.pointerEvents = p === 'pick' ? 'auto' : 'none'; people[k].ring.classList.toggle('on', p === 'pick' && k === chosen); }
     if (p === 'welcome') {
       G.fails = 0; G.reach = 150; G.count = 0; G.clock = G.clockTo = 450; clockT.textContent = fmt(450); slots(); show(null);
-      for (k in people) { var s = SPOT_PICK[k]; people[k].put(s[0], s[1] + 40, s[2], 0); people[k].lookHold = null; }
-      cs.walls = true; if (cs.mode === 'off') { cs.mode = 'wait'; cs.t = -0.8; }
+      for (k in people) { people[k].put(0, 0, 0.3, 0); people[k].lookHold = null; }
+      cs.mode = 'off';
     }
-    if (p === 'pick') { for (k in people) { var s2 = SPOT_PICK[k]; people[k].go(s2[0], s2[1], s2[2], 1); } hero.hop(); }
+    if (p === 'pick') { for (k in people) { var s2 = SPOT_PICK[k]; people[k].put(s2[0], s2[1], s2[2], 1); } hero.hop(); }
     if (p === 'start') {
-      for (k in people) { if (k === chosen) people[k].go(SPOT_PLAY[0], SPOT_PLAY[1], SPOT_PLAY[2], 1); else people[k].go(people[k].x + (k === 'man' ? 60 : -60), people[k].y, people[k].k, 0); }
-      hero.hop(); if (cs.mode !== 'off') { cs.mode = 'off'; }
+      for (k in people) { if (k === chosen) people[k].put(SPOT_PLAY[0], SPOT_PLAY[1], SPOT_PLAY[2], 1); else people[k].put(0, 0, 0.3, 0); }
+      cs.mode = 'off';
     }
     if (p === 'ring') { G.count = 1; G.nextCount = 0.25; badge.textContent = '1'; hero.lookHold = 5; }
     if (p === 'card1') show('card1');
-    if (p === 'play') { show(null); cs.walls = false; cs.mode = 'wait'; cs.t = -0.4; hero.lookHold = null; }
+    if (p === 'play') { show(null); cs.mode = 'wait'; cs.t = -0.4; hero.lookHold = null; }
     if (p === 'solved') { hero.lookHold = 4; }
     if (p === 'card2') show('card2');
     if (p === 'end') show('card3');
   }
   function solved() { burst(PHONE[0], PHONE[1] - 60, 14); hero.hop(); setPhase('solved'); }
-  $('goStart').addEventListener('click', function () { setPhase('pick'); });
-  $('goPlay').addEventListener('click', function () { setPhase('start'); });
-  $('goRandom').addEventListener('click', function () { choose(Math.random() < 0.5 ? 'woman' : 'man', true); setPhase('start'); });
+  $('goStart').addEventListener('click', function () { wipe(function () { setPhase('pick'); }); });
+  $('goPlay').addEventListener('click', function () { wipe(function () { setPhase('start'); }); });
+  $('goRandom').addEventListener('click', function () { choose(Math.random() < 0.5 ? 'woman' : 'man', true); wipe(function () { setPhase('start'); }); });
   Object.keys(people).forEach(function (k) { people[k].hit.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'pick') choose(k); }); });
   $('phoneHit').addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'ring') setPhase('card1'); });
   $('go1').addEventListener('click', function () { setPhase('play'); });
@@ -612,7 +660,7 @@
     show(null); var s = document.querySelector('.slot[data-n="1"]'); s.className = 'slot on'; s.innerHTML = SKILL1;
     G.clockTo = 540; setPhase('roll');
   });
-  $('go3').addEventListener('click', function () { setPhase('welcome'); });
+  $('go3').addEventListener('click', function () { wipe(function () { setPhase('welcome'); }); });
   $('view').addEventListener('pointerdown', function () { if (G.phase === 'intro' || G.phase === 'play' || G.phase === 'ring') hero.hop(); });
 
   // hints: only when the player has done nothing for a few seconds
@@ -629,7 +677,7 @@
   }
   function flowFrame(dt) {
     G.t += dt;
-    if (G.phase === 'start' && G.t > 0.9) setPhase('intro');
+    if (G.phase === 'start' && G.t > 0.5) setPhase('intro');
     if (G.phase === 'intro' && G.t > 2.2) setPhase('ring');
     if (G.phase === 'ring' && G.count < 10 && G.t > G.nextCount) { G.count++; G.nextCount = G.t + Math.max(0.09, 0.3 - G.count * 0.02); badge.textContent = G.count; badge.className = ''; void badge.offsetWidth; badge.className = 'pop'; }
     if (G.phase === 'solved' && G.t > 1.5) setPhase('card2');
@@ -664,11 +712,9 @@
   setPhase('welcome');
   var ph = /phase=(\w+)/.exec(qs);
   if (ph && ph[1] !== 'welcome') {
-    if (ph[1] !== 'pick') { for (var k in people) { if (k === chosen) people[k].put(SPOT_PLAY[0], SPOT_PLAY[1], SPOT_PLAY[2], 1); else people[k].put(0, 0, 0.3, 0); } cs.mode = 'off'; cs.walls = false; }
-    else { for (var k2 in people) { var sp = SPOT_PICK[k2]; people[k2].put(sp[0], sp[1], sp[2], 1); } }
     if (ph[1] === 'end') { var s1 = document.querySelector('.slot[data-n="1"]'); s1.className = 'slot on'; s1.innerHTML = SKILL1; clockT.textContent = '09:00'; }
+    if (ph[1] !== 'pick') setPhase('start');
     setPhase(ph[1]);
-    if (ph[1] !== 'pick') { for (var k3 in people) { if (k3 !== chosen) people[k3].put(0, 0, 0.3, 0); } }
   }
   requestAnimationFrame(frame);
 })();

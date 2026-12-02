@@ -37,21 +37,21 @@
   /* The phone is lifted out of the render as one unit (case + live screen), so it can vibrate as a whole.
      #phonePatch repaints what is behind it, so nothing of the still phone shows when the unit moves. */
   #phonePatch { inset: 0; clip-path: var(--phone-shape); background: linear-gradient(to right, #eeb583 0, #eeb583 788px, #c98d5b 802px); }
-  #phone { inset: 0; transform-origin: 745px 800px; will-change: transform; }
-  #phoneImg { position: absolute; inset: 0; clip-path: var(--phone-shape); background: url(kitchen.webp) 0 0 / 1024px 1536px no-repeat; }
+  #phone { will-change: transform; }
+  #phoneImg { position: absolute; inset: 0; background: url(kitchen.webp) no-repeat; background-size: 1024px 1536px; }
   #stage.ringing #phone { animation: buzz .085s linear infinite alternate; }
   @keyframes buzz { from { transform: rotate(-1.7deg) translateY(-1px); } to { transform: rotate(1.7deg) translateY(1px); } }
-  #pscreen { position: absolute; inset: 0; clip-path: var(--screen-shape); background: transparent; }
+  #pscreen { position: absolute; inset: 0; background: transparent; }
   #pscreen.ring { animation: pring .45s ease-in-out infinite alternate; }
   #pscreen.solved { background: #fff6e6; }
   @keyframes pring { from { background: #5a3a22; } to { background: #ffb654; } }
-  #pin { position: absolute; left: 722px; top: 660px; width: 68px; height: 134px; transform-origin: 0 0; transform: skewX(-10.6deg); }
+  #pin { position: absolute; left: 42px; top: 24px; width: 68px; height: 134px; transform-origin: 0 0; transform: skewX(-10.6deg); }
   #pin .row { position: absolute; left: 9px; right: 7px; height: 20px; border-radius: 7px; background: #f1dcc0; opacity: 0; transform: translateX(18px); transition: opacity .3s, transform .3s; }
   #pin .row::before { content: ""; position: absolute; left: 4px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--ok); }
   #pin .row::after { content: ""; position: absolute; left: 21px; right: 6px; top: 8px; height: 5px; border-radius: 3px; background: #c9ad8c; }
   #pscreen.solved #pin .row { opacity: 1; transform: none; }
   #pin .row:nth-child(1) { top: 26px; } #pin .row:nth-child(2) { top: 56px; transition-delay: .12s; } #pin .row:nth-child(3) { top: 86px; transition-delay: .24s; }
-  #bell { position: absolute; left: 727px; top: 700px; width: 46px; height: 46px; fill: #4a2c17; opacity: 0; transform: skewX(-10.6deg); }
+  #bell { position: absolute; left: 47px; top: 64px; width: 46px; height: 46px; fill: #4a2c17; opacity: 0; transform: skewX(-10.6deg); }
   #stage.ringing #bell { opacity: .9; }
   .rl { left: 746px; top: 726px; width: 0; height: 0; opacity: 0; pointer-events: none; }
   .rl i { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; box-sizing: border-box; border-radius: 50%; border: 9px solid transparent; }
@@ -80,27 +80,28 @@
   #tipCrit { transform-origin: 50% 120%; }
 
   /* the humans: one image each, cut into parts, scaled as a whole */
-  #chars { inset: 0; pointer-events: none; }
+  #chars { left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
   .hshadow { position: absolute; width: 260px; height: 76px; margin: -38px 0 0 -130px; border-radius: 50%;
              background: radial-gradient(closest-side, rgba(84, 42, 10, .55), rgba(84, 42, 10, .3) 55%, rgba(84, 42, 10, 0)); will-change: transform, opacity; }
   .hring { position: absolute; width: 300px; height: 96px; margin: -48px 0 0 -150px; box-sizing: border-box; border-radius: 50%; border: 9px solid var(--accent); background: rgba(232, 112, 58, .18);
            opacity: 0; transform: scale(.6); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
   .hring.on { opacity: 1; transform: none; }
-  .human { position: absolute; left: 0; top: 0; width: 1024px; height: 1536px; transform-origin: 0 0; will-change: transform, opacity; }
-  .human .hb, .human .hu { position: absolute; inset: 0; will-change: transform; }
-  .human .p { position: absolute; inset: 0; background: var(--img) 0 0 / 1024px 1536px no-repeat; will-change: transform; }
+  .human { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform, opacity; }
+  .human .hb, .human .hu { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .human .p { position: absolute; background-image: var(--img); background-repeat: no-repeat; will-change: transform; }
   .human .blink { background-image: var(--img2); opacity: 0; }
   .hhit { position: absolute; width: 230px; height: 560px; margin: -545px 0 0 -115px; cursor: pointer; pointer-events: auto; }
 
   /* the creature */
-  #slot, #heldLayer { inset: 0; pointer-events: none; }
+  #slot { pointer-events: none; }
+  #heldLayer { left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
   #crit { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; pointer-events: auto; cursor: grab; touch-action: none; opacity: 0; }
-  #critIn { position: absolute; left: 0; top: 0; width: 1024px; height: 1536px; will-change: transform; }
-  .c { position: absolute; inset: 0; background: url(claude.webp) 0 0 / 1024px 1536px no-repeat; will-change: transform; }
-  #cBody { position: absolute; inset: 0; will-change: transform; }
-  .cf { position: absolute; inset: 0; background: 0 0 / 1024px 1536px no-repeat; opacity: 0; }
-  #cmark { position: absolute; left: 398px; top: 838px; width: 200px; height: 200px; fill: #fff1df; opacity: .92; }
-  #critPad { position: absolute; left: 120px; top: 60px; width: 780px; height: 1200px; }
+  #critIn { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .c { position: absolute; background-image: url(claude.webp); background-repeat: no-repeat; will-change: transform; }
+  #cBody { position: absolute; will-change: transform; }
+  .cf { position: absolute; inset: 0; background-repeat: no-repeat; opacity: 0; }
+  #cmark { position: absolute; fill: #fff1df; opacity: .92; }
+  #critPad { position: absolute; }
   .bit { width: 18px; height: 18px; border-radius: 50%; will-change: transform, opacity; pointer-events: none; }
 
   /* ---- interface (RTL), sized from the stage width through font-size ---- */
@@ -287,6 +288,23 @@
   function poly(points) { return 'polygon(' + points.map(function (q) { return q[0] + 'px ' + q[1] + 'px'; }).join(',') + ')'; }
   function ease(x) { return x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x); }
   function back(x) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+  // Every animated piece gets its own GPU layer, and a phone rasterizes a layer at its CSS size times the screen density.
+  // So a piece is never a full-image box: it is cropped to the bounds of its own shape, and drawn at Q of the source size
+  // (the stage then scales it back up). This keeps the memory of all layers together small enough for phones.
+  var Q = 0.5;
+  function cut(e, shape, pivot, q, lim) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, i, pts = [];
+    for (i = 0; i < shape.length; i++) {
+      var x = shape[i][0], y = shape[i][1];
+      if (lim) { x = Math.max(lim[0], Math.min(lim[2], x)); y = Math.max(lim[1], Math.min(lim[3], y)); }
+      pts.push([x, y]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    e.style.left = (x0 * q) + 'px'; e.style.top = (y0 * q) + 'px'; e.style.width = ((x1 - x0) * q) + 'px'; e.style.height = ((y1 - y0) * q) + 'px';
+    e.style.backgroundSize = (1024 * q) + 'px ' + (1536 * q) + 'px'; e.style.backgroundPosition = (-x0 * q) + 'px ' + (-y0 * q) + 'px';
+    e.style.clipPath = e.style.webkitClipPath = 'polygon(' + pts.map(function (p) { return ((p[0] - x0) * q) + 'px ' + ((p[1] - y0) * q) + 'px'; }).join(',') + ')';
+    if (pivot) e.style.transformOrigin = ((pivot[0] - x0) * q) + 'px ' + ((pivot[1] - y0) * q) + 'px';
+    return [x0, y0];
+  }
   function mk(cls, parent) { var e = document.createElement('div'); e.className = cls; parent.appendChild(e); return e; }
 
   // ---- brand marks ----
@@ -300,6 +318,14 @@
 
   // ---- stage ----
   var stage = $('stage'), ui = $('ui');
+  var PHONE_SHAPE = [[712,658],[717,648],[730,644],[750,643],[770,646],[788,649],[800,653],[805,660],[806,670],[803,680],[799,700],[795,720],[792,740],[788,760],[784,780],[781,798],[689,798],[688,780],[692,760],[696,740],[700,720],[704,700],[708,680],[711,664]];
+  var SCREEN_SHAPE = [[722,661],[725,656.5],[732,654],[748,653.5],[764,656.5],[780,658.5],[789,660.5],[794,664],[795.5,670],[793,680],[789,700],[785,720],[782,740],[778,760],[774,780],[772.5,789],[769,796],[713,797],[702,794],[698,788],[698,780],[702,760],[706,740],[710,720],[714,700],[718,680],[721,664]];
+  (function () {
+    var PX = 680, PY = 636, ph = $('phone'), shift = function (a) { return poly(a.map(function (p) { return [p[0] - PX, p[1] - PY]; })); };
+    ph.style.left = PX + 'px'; ph.style.top = PY + 'px'; ph.style.width = '135px'; ph.style.height = '170px'; ph.style.transformOrigin = (745 - PX) + 'px ' + (800 - PY) + 'px';
+    var im = $('phoneImg'); im.style.backgroundPosition = (-PX) + 'px ' + (-PY) + 'px'; im.style.clipPath = im.style.webkitClipPath = shift(PHONE_SHAPE);
+    var sc = $('pscreen'); sc.style.clipPath = sc.style.webkitClipPath = shift(SCREEN_SHAPE);
+  })();
   function fit() {
     var w = window.innerWidth, h = window.innerHeight, s = Math.min(w / 1024, h / 1536), x = (w - 1024 * s) / 2, y = (h - 1536 * s) / 2;
     var z = /zoom=([\d.]+)/.exec(qs), c2 = /c=(\d+),(\d+)/.exec(qs);
@@ -339,9 +365,11 @@
     var b = H.body = mk('hb', root), el = H.el = {};
     el.legs = mk('p', b); el.armL = mk('p', b); el.armR = mk('p', b);
     var u = H.upper = mk('hu', b); el.head = mk('p', u); H.blinkEl = mk('p blink', el.head); el.torso = mk('p', u);
-    Object.keys(R.parts).forEach(function (k) { var p = R.parts[k]; el[k].style.clipPath = el[k].style.webkitClipPath = poly(p.poly); el[k].style.transformOrigin = p.pivot ? p.pivot[0] + 'px ' + p.pivot[1] + 'px' : '50% 50%'; });
-    var y = R.eyes; H.blinkEl.style.clipPath = H.blinkEl.style.webkitClipPath = poly([[y[0], y[1]], [y[2], y[1]], [y[2], y[3]], [y[0], y[3]]]);
-    b.style.transformOrigin = R.feet[0] + 'px ' + R.feet[1] + 'px';
+    var LIM = [185, 0, 815, 1536], headAt = [0, 0];
+    Object.keys(R.parts).forEach(function (k) { var p = R.parts[k], at = cut(el[k], p.poly, p.pivot, Q, LIM); if (k === 'head') headAt = at; });
+    var y = R.eyes; cut(H.blinkEl, [[y[0], y[1]], [y[2], y[1]], [y[2], y[3]], [y[0], y[3]]], null, Q);
+    H.blinkEl.style.left = ((y[0] - headAt[0]) * Q) + 'px'; H.blinkEl.style.top = ((y[1] - headAt[1]) * Q) + 'px';   // it sits inside the head piece
+    b.style.transformOrigin = (R.feet[0] * Q) + 'px ' + (R.feet[1] * Q) + 'px';
     H.hit = mk('hhit', charsLayer); H.hit.setAttribute('role', 'button'); H.hit.setAttribute('aria-label', name === 'woman' ? 'הדמות הראשונה' : 'הדמות השנייה');
     H.put = function (x, y, k, alpha) { H.x = H.tx = x; H.y = H.ty = y; H.k = H.tk = k; H.alpha = H.talpha = alpha; };
     H.go = function (x, y, k, alpha) { H.tx = x; H.ty = y; H.tk = k; H.talpha = alpha; };
@@ -359,12 +387,14 @@
         else if (p < 0.72) { var q = (p - 0.18) / 0.54; jy = -150 * 4 * q * (1 - q); sy = 1 + 0.05 * Math.sin(q * Math.PI); sx = 1 - 0.03 * Math.sin(q * Math.PI); lift = Math.sin(q * Math.PI); headRot -= 3 * lift; }
         else { var r2 = (p - 0.72) / 0.28, k = Math.sin(r2 * Math.PI) * (1 - r2); sy = 1 - 0.09 * k; sx = 1 + 0.06 * k; }
       }
-      root.style.transform = 'translate(' + (H.x - R.feet[0] * H.k) + 'px,' + (H.y - R.feet[1] * H.k) + 'px) scale(' + H.k + ')';
+      var seen = H.alpha > 0.01 || H.talpha > 0; root.style.display = H.shadow.style.display = seen ? '' : 'none';   // an unseen character costs nothing
+      if (!seen) return;
+      root.style.transform = 'translate(' + (H.x - R.feet[0] * H.k) + 'px,' + (H.y - R.feet[1] * H.k) + 'px) scale(' + (H.k / Q) + ')';
       root.style.opacity = H.alpha;
-      b.style.transform = 'translateY(' + jy + 'px) rotate(' + sway + 'deg) scale(' + sx + ',' + sy + ')';
-      u.style.transform = 'translateY(' + (-4 * breath) + 'px)';
+      b.style.transform = 'translateY(' + (jy * Q) + 'px) rotate(' + sway + 'deg) scale(' + sx + ',' + sy + ')';
+      u.style.transform = 'translateY(' + (-4 * breath * Q) + 'px)';
       el.torso.style.transform = 'scale(' + (1 + 0.012 * breath) + ',' + (1 + 0.018 * breath) + ')';
-      el.head.style.transform = 'translateY(' + (-3 * breath) + 'px) rotate(' + headRot + 'deg)';
+      el.head.style.transform = 'translateY(' + (-3 * breath * Q) + 'px) rotate(' + headRot + 'deg)';
       el.armL.style.transform = 'rotate(' + (armSwing + 34 * lift) + 'deg)'; el.armR.style.transform = 'rotate(' + (-armSwing - 34 * lift) + 'deg)';
       var sh = (1 + jy * H.k / 150) * (H.k / 0.37);
       H.shadow.style.transform = 'translate(' + H.x + 'px,' + (H.y + 6) + 'px) scale(' + sh + ')'; H.shadow.style.opacity = H.alpha * (0.5 + 0.5 * (1 + jy * H.k / 150));
@@ -416,7 +446,11 @@
     cBody: { pivot: [512, 760],  poly: [[190,90],[808,90],[808,950],[775,972],[762,986],[742,1010],[722,1029],[702,1043],[682,1054],[620,1076],[562,1087],[460,1088],[442,1095],[372,1074],[300,1047],[280,1034],[260,1017],[240,995],[220,966],[190,935]] }
   };
   var cEl = {};
-  Object.keys(cParts).forEach(function (k) { var e = cEl[k] = $(k), q = cParts[k]; e.style.clipPath = e.style.webkitClipPath = poly(q.poly); e.style.transformOrigin = q.pivot[0] + 'px ' + q.pivot[1] + 'px'; });
+  var bodyAt = [0, 0];
+  Object.keys(cParts).forEach(function (k) { var e = cEl[k] = $(k), q = cParts[k], at = cut(e, q.poly, q.pivot, Q); if (k === 'cBody') bodyAt = at; });
+  ['cfIdle', 'cfBlink', 'cfCaught'].forEach(function (id) { var f = $(id); f.style.backgroundSize = (1024 * Q) + 'px ' + (1536 * Q) + 'px'; f.style.backgroundPosition = (-bodyAt[0] * Q) + 'px ' + (-bodyAt[1] * Q) + 'px'; });
+  var cm = $('cmark'); cm.style.left = ((398 - bodyAt[0]) * Q) + 'px'; cm.style.top = ((838 - bodyAt[1]) * Q) + 'px'; cm.style.width = cm.style.height = (200 * Q) + 'px';
+  var cp = $('critPad'); cp.style.left = (120 * Q) + 'px'; cp.style.top = (60 * Q) + 'px'; cp.style.width = (780 * Q) + 'px'; cp.style.height = (1200 * Q) + 'px';
   var cFace = '', faceEl = { idle: $('cfIdle'), blink: $('cfBlink'), caught: $('cfCaught') };
   function face(name) { if (cFace !== name) { cFace = name; for (var k in faceEl) faceEl[k].style.opacity = k === name ? 1 : 0; } }
   face('idle');
@@ -424,15 +458,16 @@
   // Hiding edges measured from the stage image. Each spot: the visible region, where he rests, where he hides, where his bubble goes.
   var EYES = [512, 650], TUFT = [520, 250], PHONE = [746, 726];
   var SPOTS = [
-    { name: 'wallL',  clip: [[40,-300],[481,-300],[481,287.5],[465,289.5],[60,364.5],[45,371.5],[40,381]], show: [250, 296, 0], hide: [250, 462, 0], k: 0.22, tip: [318, 168, 'tl'] },
-    { name: 'wallR',  clip: [[494,-300],[1012,-300],[1012,440],[1005,419.5],[990,387.5],[975,376.5],[960,371.5],[510,289.5],[494,287.5]], show: [800, 311, 0], hide: [800, 476, 0], k: 0.22, tip: [498, 184, 'tr'] },
+    { name: 'wallL',  clip: [[40,-300],[481,-300],[481,287.5],[465,289.5],[60,364.5],[45,371.5],[40,381]], show: [250, 296, 0], hide: [250, 462, 0], k: 0.22, tip: [318, 168, 'tl'], box: [20, 60, 500, 400] },
+    { name: 'wallR',  clip: [[494,-300],[1012,-300],[1012,440],[1005,419.5],[990,387.5],[975,376.5],[960,371.5],[510,289.5],[494,287.5]], show: [800, 311, 0], hide: [800, 476, 0], k: 0.22, tip: [498, 184, 'tr'], box: [480, 60, 1024, 450] },
     // island: he leans out sideways, lying level, so the legs stay behind it
-    { name: 'island', clip: [[300,880],[618,880],[618,1090],[300,1090]], show: [590, 985, -90], hide: [735, 985, -90], k: 0.16, tip: [352, 836, 'tr'] }
+    { name: 'island', clip: [[300,880],[618,880],[618,1090],[300,1090]], show: [590, 985, -90], hide: [735, 985, -90], k: 0.16, tip: [352, 836, 'tr'], box: [300, 870, 625, 1100] }
   ];
-  var cs = { mode: 'off', t: 0, spot: null, last: -1, k: 0.22, blinkAt: 0.7, px: 0, py: 0, vx: 0, vy: 0, th: 0, om: 0, tx: 0, ty: 0, ground: 0, fall: 0, fx: 0, fy: 0, fk: 0, walls: false };
+  var cs = { ox: 0, oy: 0, mode: 'off', t: 0, spot: null, last: -1, k: 0.22, blinkAt: 0.7, px: 0, py: 0, vx: 0, vy: 0, th: 0, om: 0, tx: 0, ty: 0, ground: 0, fall: 0, fx: 0, fy: 0, fk: 0, walls: false };
   var forced = /spot=(\w+)/.exec(qs), holdPeek = /peek/.test(qs), holdHeld = /held=(-?[\d.]+)/.exec(qs);
-  function anchor(a) { critIn.style.transform = 'translate(' + (-a[0]) + 'px,' + (-a[1]) + 'px)'; }
-  function place(x, y, rot, k, sx, sy) { crit.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + (k * (sx || 1)) + ',' + (k * (sy || 1)) + ')'; }
+  function anchor(a) { critIn.style.transform = 'translate(' + (-a[0] * Q) + 'px,' + (-a[1] * Q) + 'px)'; }
+  // while he is inside the slot (peeking), positions are relative to the slot's box: cs.ox / cs.oy
+  function place(x, y, rot, k, sx, sy) { crit.style.transform = 'translate(' + (x - cs.ox) + 'px,' + (y - cs.oy) + 'px) rotate(' + rot + 'deg) scale(' + (k / Q * (sx || 1)) + ',' + (k / Q * (sy || 1)) + ')'; }
   function limbs(aL, aR, lL, lR) {
     cEl.cArmL.style.transform = 'rotate(' + aL + 'deg)'; cEl.cArmR.style.transform = 'rotate(' + aR + 'deg)';
     cEl.cLegL.style.transform = 'rotate(' + lL + 'deg)'; cEl.cLegR.style.transform = 'rotate(' + lR + 'deg)';
@@ -442,7 +477,8 @@
     if (forced) { for (i = 0; i < SPOTS.length; i++) if (SPOTS[i].name === forced[1]) break; if (i === SPOTS.length) i = 0; }
     else { do { i = Math.floor(Math.random() * n); } while (i === cs.last); }
     cs.last = i; cs.spot = SPOTS[i]; cs.k = cs.spot.k;
-    slot.appendChild(crit); slot.style.clipPath = slot.style.webkitClipPath = poly(cs.spot.clip);
+    var B = cs.spot.box, at = cut(slot, cs.spot.clip, null, 1, B); cs.ox = at[0]; cs.oy = at[1];
+    slot.appendChild(crit);
     anchor(EYES); face('idle'); place(cs.spot.hide[0], cs.spot.hide[1], cs.spot.hide[2], cs.spot.k); crit.style.opacity = 1; cs.mode = 'in'; cs.t = 0;
   }
   crit.addEventListener('pointerdown', function (ev) {
@@ -450,7 +486,7 @@
     ev.stopPropagation(); ev.preventDefault();
     try { crit.setPointerCapture(ev.pointerId); } catch (e) {}
     var q = toStage(ev);
-    heldLayer.appendChild(crit); anchor(TUFT); face('caught');
+    heldLayer.appendChild(crit); cs.ox = cs.oy = 0; anchor(TUFT); face('caught');
     G.idle = 0; cs.mode = 'held'; cs.t = 0; cs.px = cs.tx = q[0]; cs.py = cs.ty = q[1]; cs.vx = cs.vy = 0; cs.th = 0; cs.om = 0;
     halo.style.opacity = 1;
   });
@@ -468,8 +504,9 @@
   function critFrame(t, dt) {
     var S = cs.spot;
     cs.t += dt;
-    if (holdHeld && cs.mode !== 'held') { heldLayer.appendChild(crit); anchor(TUFT); face('caught'); cs.mode = 'held'; cs.px = cs.tx = 560; cs.py = cs.ty = 520; cs.th = +holdHeld[1]; cs.k = 0.3; crit.style.opacity = 1; }
-    if (cs.mode === 'off') { crit.style.opacity = 0; return; }
+    if (holdHeld && cs.mode !== 'held') { heldLayer.appendChild(crit); cs.ox = cs.oy = 0; anchor(TUFT); face('caught'); cs.mode = 'held'; cs.px = cs.tx = 560; cs.py = cs.ty = 520; cs.th = +holdHeld[1]; cs.k = 0.3; crit.style.opacity = 1; }
+    if (cs.mode === 'off') { crit.style.display = 'none'; return; }
+    crit.style.display = '';
     if (cs.mode === 'wait') { crit.style.opacity = 0; if (cs.t > 0 || holdPeek) nextSpot(); if (holdPeek) { cs.mode = 'stay'; cs.t = 0; cs.blinkAt = 99; } return; }
 
     if (cs.mode === 'in' || cs.mode === 'stay' || cs.mode === 'out') {

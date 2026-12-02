@@ -146,28 +146,31 @@
             text-shadow: .045em .045em 0 var(--ink), -.02em -.02em 0 var(--ink), .02em -.02em 0 var(--ink), -.02em .02em 0 var(--ink); }
   .logo.sm small { font-size: .62em; } .logo.sm b { font-size: 2.1em; }
   .lead { margin: .5em auto 0; max-width: 19em; font-size: 1em; line-height: 1.4; color: var(--ink-soft); text-wrap: balance; }
-  h1.ask { margin: .1em 0 0; font: 700 3em/1 var(--display); color: #fff3e0; }
+  h1.ask { width: 17.5em; max-width: 94%; aspect-ratio: 680 / 91; margin: .35em auto 0; background: url(title-f.webp) center / contain no-repeat; color: transparent; font-size: 1em; overflow: hidden; }
+  h1.ask.m { background-image: url(title-m.webp); }
   .pre { font-size: .9em; font-weight: 800; color: #ffb654; }
   #scPick .lead { color: #d7e6ea; }
   #hlogo { height: 5.67em; width: auto; display: inline-block; vertical-align: top; margin-top: -.5em; }
   .fine { margin: .55em 0 0; font-size: .78em; color: var(--ink-soft); }
 
-  .btn { display: inline-block; box-sizing: border-box; height: 2.5em; line-height: 2.2em; padding: 0 1.6em; white-space: nowrap; cursor: pointer; pointer-events: auto;
-         border-style: solid; border-width: 0; border-image: url(ui-btn-o.webp) 0 90 fill / 0 1.25em stretch; background: none;
-         color: #4a2410; font-weight: 800; font-size: 1.15em; text-shadow: 0 .05em 0 rgba(255, 255, 255, .3); transition: transform .08s; }
+  /* Buttons are painted images with the lettering already on them; the real text stays in the markup for screen readers. */
+  .btn { display: inline-block; height: 3em; aspect-ratio: var(--ar, 4.1); padding: 0; border: 0; cursor: pointer; pointer-events: auto; overflow: hidden;
+         background: var(--art) center / 100% 100% no-repeat; color: transparent; font-size: 1em; white-space: nowrap; transition: transform .08s; }
   .btn:active { transform: scale(.95); }
-  .btn.alt { border-image-source: url(ui-btn-t.webp); color: #fff6e6; text-shadow: 0 .05em 0 rgba(0, 60, 70, .35); font-size: 1em; }
   .btn:focus-visible { outline: .14em solid var(--ink); outline-offset: .1em; border-radius: 2em; }
+  #go1 { --art: url(btn-go.webp); --ar: 4.1; } #go2 { --art: url(btn-next.webp); --ar: 4.07; } #go3 { --art: url(btn-again.webp); --ar: 4.18; }
+  #goPlay { --art: url(btn-work.webp); --ar: 4.29; height: 3.3em; } #goRandom { --art: url(btn-random.webp); --ar: 4.1; height: 2.7em; }
   .row { display: flex; justify-content: center; align-items: center; gap: .6em; flex-wrap: wrap; }
 
-  #clock { position: absolute; inset-inline-start: .5em; top: -.2em; width: 6.6em; aspect-ratio: 560 / 171; box-sizing: border-box; padding-left: 2.25em; display: grid; place-items: center;
-           background: url(ui-clock.webp) center / 100% 100% no-repeat; color: #4a2410; font-weight: 800; font-size: 1em; font-variant-numeric: tabular-nums; direction: ltr; }
+  #clock { position: absolute; left: .4em; top: -.5em; width: 7.2em; aspect-ratio: 492 / 199; background: url(ui-clock.webp) center / 100% 100% no-repeat; direction: ltr; }
   #clock svg { display: none; }
+  #clockT { position: absolute; left: 30%; right: 5%; top: 40%; bottom: 10%; display: flex; align-items: center; justify-content: center; gap: .07em; font-size: .92em; }
+  .dg { display: block; flex: none; height: 1em; background: url(ui-digits.webp) no-repeat; background-size: auto 100%; }
   #clock.tick { animation: pop .3s ease-out; }
-  #skills { position: relative; display: inline-block; width: 15.5em; aspect-ratio: 900 / 261; background: url(ui-tray.webp) center / 100% 100% no-repeat; }
-  .slot { position: absolute; top: 47%; width: 15.4%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: url(ui-lock.webp) center / 106% no-repeat; opacity: .55; }
-  .slot[data-n="1"] { left: 84.4%; } .slot[data-n="2"] { left: 61.6%; } .slot[data-n="3"] { left: 38.8%; } .slot[data-n="4"] { left: 15.9%; }
-  .slot.on { opacity: 1; width: 17.6%; animation: unlock .6s cubic-bezier(.3, 1.6, .5, 1); }
+  #skills { position: relative; display: inline-block; width: 15.5em; aspect-ratio: 585 / 170; background: url(ui-tray.webp) center / 100% 100% no-repeat; }
+  .slot { position: absolute; top: 49%; width: 16.5%; aspect-ratio: 1; transform: translate(-50%, -50%); background: url(ui-lock.webp) center / contain no-repeat; opacity: .5; }
+  .slot[data-n="1"] { left: 84.1%; } .slot[data-n="2"] { left: 61.5%; } .slot[data-n="3"] { left: 39%; } .slot[data-n="4"] { left: 16.4%; }
+  .slot.on { opacity: 1; width: 19%; animation: unlock .6s cubic-bezier(.3, 1.6, .5, 1); }
   .slot.on[data-n="1"] { background-image: url(ui-skill-1.webp); } .slot.on[data-n="2"] { background-image: url(ui-skill-2.webp); }
   .slot.on[data-n="3"] { background-image: url(ui-skill-3.webp); } .slot.on[data-n="4"] { background-image: url(ui-skill-4.webp); }
   @keyframes unlock { 0% { transform: translate(-50%, -50%) scale(.3) rotate(-40deg); } 100% { transform: translate(-50%, -50%); } }
@@ -175,14 +178,13 @@
   #dim { position: fixed; inset: 0; background: rgba(74, 44, 23, .38); opacity: 0; pointer-events: none; transition: opacity .25s; }
   body.card #dim { opacity: 1; pointer-events: auto; }
   .cardw { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: grid; place-items: center; padding: 1.2em; pointer-events: none; }
-  .gcard { width: 100%; max-width: 21em; box-sizing: border-box; padding: 2em 1.7em 2.1em; text-align: center; pointer-events: auto;
-           border-style: solid; border-width: 0; border-image: url(ui-panel.webp) 110 fill / 2.6em stretch; animation: cardin .38s cubic-bezier(.3, 1.5, .5, 1); }
+  .gcard { width: 100%; max-width: 21em; box-sizing: border-box; padding: 1.3em 1.2em 1.4em; text-align: center; pointer-events: auto;
+           background: #faeee2; border: .5em solid #f3cba1; border-radius: 2em; box-shadow: 0 .35em 1em rgba(74, 44, 23, .22); animation: cardin .38s cubic-bezier(.3, 1.5, .5, 1); }
   @keyframes cardin { from { transform: translateY(1.5em) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
   .gcard h2 { margin: .1em 0 .2em; font: 700 2.2em/1 var(--display); text-wrap: balance; }
   .gcard p { margin: 0 0 .5em; font-size: 1em; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
   .gcard p.do { color: var(--ink); font-weight: 700; margin-bottom: .9em; }
-  .ribbon { display: grid; place-items: center; width: 11.5em; aspect-ratio: 560 / 209; margin: .1em auto .2em; padding-bottom: 1.1em; box-sizing: border-box;
-            background: url(ui-ribbon.webp) center / 100% 100% no-repeat; color: #4a2410; font-weight: 800; font-size: 1.05em; }
+  .ribbon { position: relative; z-index: 1; width: 12.5em; aspect-ratio: 500 / 130; margin: .2em auto .5em; background: url(ui-ribbon.webp) center / 100% 100% no-repeat; color: transparent; overflow: hidden; }
   .eyebrow { display: inline-block; font-size: .8em; font-weight: 700; color: #fff; background: var(--accent); border-radius: 1em; padding: .12em .8em; margin-bottom: .5em; }
   .phone { width: 13.5em; margin: 0 auto .9em; background: #2c2622; border-radius: 1.3em; padding: .9em .6em .7em; box-shadow: 0 .3em 0 var(--shade); }
   .phone .time { color: #fff; font-weight: 800; font-size: 1.5em; direction: ltr; margin-bottom: .35em; font-variant-numeric: tabular-nums; }
@@ -197,7 +199,7 @@
   .hero svg { position: absolute; left: 3.05em; top: 4.55em; width: 1.35em; height: 1.35em; fill: #fff1df; opacity: .92; }
   @keyframes bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-.35em) rotate(3deg); } }
   .skill { display: inline-flex; align-items: center; gap: .45em; background: rgba(255, 255, 255, .45); border-radius: 2em; padding: .15em .9em .15em .2em; margin-bottom: .6em; font-weight: 800; font-size: 1.15em; }
-  .skill i { width: 2.4em; height: 2.4em; border-radius: 50%; background: url(ui-skill-1.webp) center / 106% no-repeat; }
+  .skill i { width: 2.4em; height: 2.4em; background: url(ui-skill-1.webp) center / contain no-repeat; }
   .skill svg { display: none; width: 1.05em; height: 1.05em; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
   #gada { position: absolute; right: .7em; top: 1.1em; width: 4.3em; height: auto; fill: currentColor; pointer-events: none; }
@@ -273,7 +275,7 @@
   <!-- in the game: title and clock on top, skills at the bottom -->
   <div class="screen" id="scGame" hidden>
     <div class="top">
-      <div id="clock" aria-label="השעה"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span id="clockT">07:30</span></div>
+      <div id="clock" aria-label="השעה"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span id="clockT" role="img" aria-label="07:30"></span></div>
       <img id="hlogo" alt="אני וקלוד, יום בחיי מפתח למידה">
     </div>
     <div class="bottom">
@@ -472,6 +474,7 @@
     $('txDo').textContent = T.todo; $('txSkill').textContent = T.skill; $('tipCrit').textContent = T.catchMe;
     marks();
     var ask = $('askT'), title = name === 'woman' ? 'אני מפתחת למידה' : 'אני מפתח למידה';
+    ask.classList.toggle('m', name === 'man');
     if (ask.textContent !== title) { ask.textContent = title; ask.classList.remove('pop'); void ask.offsetWidth; ask.classList.add('pop'); }
     if (!quiet) hero.hop();
   }
@@ -622,6 +625,14 @@
   // ---- flow: welcome -> pick -> (start) -> intro -> ring -> card1 -> play -> solved -> card2 -> roll -> end ----
   var halo = $('halo'), pscreen = $('pscreen'), badge = $('badge'), clockT = $('clockT');
   var G = { phase: 'boot', t: 0, idle: 0, fails: 0, reach: 150, count: 0, nextCount: 0, clock: 450, clockTo: 450 };
+  // the clock is built from painted digits: [x, width] of each glyph in ui-digits.webp (strip is 95px tall), then ':' last
+  var GLYPH = [[0,82],[133,50],[251,71],[372,70],[490,79],[621,70],[744,74],[868,70],[989,77],[1116,75],[1237,32]], shownTime = '';
+  function setClock(t) {
+    if (t === shownTime) return; shownTime = t; clockT.setAttribute('aria-label', t);
+    var html = '';
+    for (var i = 0; i < t.length; i++) { var g = GLYPH[t[i] === ':' ? 10 : +t[i]]; html += '<i class="dg" style="width:' + (g[1] / 95).toFixed(3) + 'em;background-position:' + (-g[0] / 95).toFixed(3) + 'em 0"></i>'; }
+    clockT.innerHTML = html;
+  }
   function fmt(m) { var h = Math.floor(m / 60), mm = Math.round(m % 60); return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
   function show(id) { ['card1', 'card2', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }
@@ -632,6 +643,7 @@
     $('kitchen').hidden = $('kitchenTop').hidden = name !== 'game';
     $('scPick').hidden = name !== 'pick'; $('scGame').hidden = name !== 'game';
     var gd = $('gada'); if (name === 'welcome') gd.setAttribute('hidden', ''); else gd.removeAttribute('hidden');
+    gd.style.top = name === 'pick' ? '-.6em' : '';
     gd.style.color = name === 'pick' ? 'rgba(255, 255, 255, .5)' : 'rgba(74, 44, 23, .4)';
     document.documentElement.style.background = document.body.style.background = name === 'game' ? '' : '#16323d';
     if (name !== 'welcome') loadKitchen();
@@ -654,7 +666,7 @@
     for (k in people) people[k].hit.style.pointerEvents = p === 'pick' ? 'auto' : 'none';
     marks();
     if (p === 'welcome') {
-      G.fails = 0; G.reach = 150; G.count = 0; G.clock = G.clockTo = 450; clockT.textContent = fmt(450); slots(); show(null);
+      G.fails = 0; G.reach = 150; G.count = 0; G.clock = G.clockTo = 450; setClock(fmt(450)); slots(); show(null);
       for (k in people) { people[k].put(0, 0, 0.3, 0); people[k].lookHold = null; }
       cs.mode = 'off';
     }
@@ -703,7 +715,7 @@
     if (G.phase === 'ring' && G.count < 10 && G.t > G.nextCount) { G.count++; G.nextCount = G.t + Math.max(0.09, 0.3 - G.count * 0.02); badge.textContent = G.count; badge.className = ''; void badge.offsetWidth; badge.className = 'pop'; }
     if (G.phase === 'solved' && G.t > 1.5) setPhase('card2');
     if (G.phase === 'roll') {
-      G.clock = Math.min(G.clockTo, G.clock + dt * 90); clockT.textContent = fmt(G.clock);
+      G.clock = Math.min(G.clockTo, G.clock + dt * 90); setClock(fmt(G.clock));
       if (G.clock >= G.clockTo && G.t > 1.6) { $('clock').className = 'tick'; setPhase('end'); }
     }
   }
@@ -733,7 +745,7 @@
   setPhase('welcome');
   var ph = /phase=(\w+)/.exec(qs);
   if (ph && ph[1] !== 'welcome') {
-    if (ph[1] === 'end') { document.querySelector('.slot[data-n="1"]').className = 'slot on'; clockT.textContent = '09:00'; }
+    if (ph[1] === 'end') { document.querySelector('.slot[data-n="1"]').className = 'slot on'; setClock('09:00'); }
     if (ph[1] !== 'pick') setPhase('start');
     setPhase(ph[1]);
   }

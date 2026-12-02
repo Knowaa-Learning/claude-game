@@ -152,34 +152,37 @@
   #hlogo { height: 4.2em; width: auto; display: inline-block; vertical-align: top; margin-top: -.5em; }
   .fine { margin: .55em 0 0; font-size: .78em; color: var(--ink-soft); }
 
-  .btn { display: inline-block; border: .14em solid var(--ink); border-radius: 2em; background: var(--accent); color: #fff; font-weight: 800; font-size: 1.15em; padding: .42em 1.7em;
-         box-shadow: 0 .26em 0 var(--accent-deep); cursor: pointer; pointer-events: auto; }
-  .btn:active { transform: translateY(.18em); box-shadow: 0 .08em 0 var(--accent-deep); }
-  .btn.alt { background: var(--card); color: var(--ink); box-shadow: 0 .26em 0 var(--shade); font-size: .95em; padding: .34em 1.2em; }
-  .btn.alt:active { box-shadow: 0 .08em 0 var(--shade); }
-  .btn:focus-visible { outline: .14em solid var(--ink); outline-offset: .15em; }
+  .btn { display: inline-block; box-sizing: border-box; height: 2.5em; line-height: 2.2em; padding: 0 1.6em; white-space: nowrap; cursor: pointer; pointer-events: auto;
+         border-style: solid; border-width: 0; border-image: url(ui-btn-o.webp) 0 90 fill / 0 1.25em stretch; background: none;
+         color: #4a2410; font-weight: 800; font-size: 1.15em; text-shadow: 0 .05em 0 rgba(255, 255, 255, .3); transition: transform .08s; }
+  .btn:active { transform: scale(.95); }
+  .btn.alt { border-image-source: url(ui-btn-t.webp); color: #fff6e6; text-shadow: 0 .05em 0 rgba(0, 60, 70, .35); font-size: 1em; }
+  .btn:focus-visible { outline: .14em solid var(--ink); outline-offset: .1em; border-radius: 2em; }
   .row { display: flex; justify-content: center; align-items: center; gap: .6em; flex-wrap: wrap; }
 
-  #clock { position: absolute; inset-inline-start: .8em; top: 0; display: flex; align-items: center; gap: .3em; background: var(--card); border: .13em solid var(--ink); border-radius: 2em; padding: .18em .6em .18em .5em;
-           font-weight: 800; font-size: .92em; font-variant-numeric: tabular-nums; box-shadow: 0 .16em 0 var(--shade); direction: ltr; }
-  #clock svg { width: 1em; height: 1em; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+  #clock { position: absolute; inset-inline-start: .5em; top: -.2em; width: 6.6em; aspect-ratio: 560 / 171; box-sizing: border-box; padding-left: 2.25em; display: grid; place-items: center;
+           background: url(ui-clock.webp) center / 100% 100% no-repeat; color: #4a2410; font-weight: 800; font-size: 1em; font-variant-numeric: tabular-nums; direction: ltr; }
+  #clock svg { display: none; }
   #clock.tick { animation: pop .3s ease-out; }
-  #skills { display: inline-flex; gap: .55em; direction: rtl; background: rgba(255, 248, 238, .78); border: .13em solid var(--ink); border-radius: 2.2em; padding: .4em .7em; box-shadow: 0 .22em 0 var(--shade); }
-  .slot { width: 2.5em; height: 2.5em; border-radius: 50%; box-sizing: border-box; border: .13em dashed var(--lock); background: var(--card); display: grid; place-items: center; }
-  .slot svg { width: 1.2em; height: 1.2em; fill: var(--lock); }
-  .slot.on { border: .14em solid var(--ink); background: var(--accent); animation: unlock .6s cubic-bezier(.3, 1.6, .5, 1); }
-  .slot.on svg { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  @keyframes unlock { 0% { transform: scale(.3) rotate(-40deg); } 100% { transform: none; } }
+  #skills { position: relative; display: inline-block; width: 15.5em; aspect-ratio: 900 / 261; background: url(ui-tray.webp) center / 100% 100% no-repeat; }
+  .slot { position: absolute; top: 47%; width: 15.4%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: url(ui-lock.webp) center / 106% no-repeat; opacity: .55; }
+  .slot[data-n="1"] { left: 84.4%; } .slot[data-n="2"] { left: 61.6%; } .slot[data-n="3"] { left: 38.8%; } .slot[data-n="4"] { left: 15.9%; }
+  .slot.on { opacity: 1; width: 17.6%; animation: unlock .6s cubic-bezier(.3, 1.6, .5, 1); }
+  .slot.on[data-n="1"] { background-image: url(ui-skill-1.webp); } .slot.on[data-n="2"] { background-image: url(ui-skill-2.webp); }
+  .slot.on[data-n="3"] { background-image: url(ui-skill-3.webp); } .slot.on[data-n="4"] { background-image: url(ui-skill-4.webp); }
+  @keyframes unlock { 0% { transform: translate(-50%, -50%) scale(.3) rotate(-40deg); } 100% { transform: translate(-50%, -50%); } }
 
   #dim { position: fixed; inset: 0; background: rgba(74, 44, 23, .38); opacity: 0; pointer-events: none; transition: opacity .25s; }
   body.card #dim { opacity: 1; pointer-events: auto; }
   .cardw { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: grid; place-items: center; padding: 1.2em; pointer-events: none; }
-  .gcard { width: 100%; max-width: 21em; box-sizing: border-box; background: var(--card); border: .16em solid var(--ink); border-radius: 1.4em; padding: 1.1em 1.1em 1.2em;
-           box-shadow: 0 .45em 0 var(--shade); text-align: center; pointer-events: auto; animation: cardin .38s cubic-bezier(.3, 1.5, .5, 1); }
+  .gcard { width: 100%; max-width: 21em; box-sizing: border-box; padding: 2em 1.7em 2.1em; text-align: center; pointer-events: auto;
+           border-style: solid; border-width: 0; border-image: url(ui-panel.webp) 110 fill / 2.6em stretch; animation: cardin .38s cubic-bezier(.3, 1.5, .5, 1); }
   @keyframes cardin { from { transform: translateY(1.5em) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
   .gcard h2 { margin: .1em 0 .2em; font: 700 2.2em/1 var(--display); text-wrap: balance; }
   .gcard p { margin: 0 0 .5em; font-size: 1em; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
   .gcard p.do { color: var(--ink); font-weight: 700; margin-bottom: .9em; }
+  .ribbon { display: grid; place-items: center; width: 11.5em; aspect-ratio: 560 / 209; margin: .1em auto .2em; padding-bottom: 1.1em; box-sizing: border-box;
+            background: url(ui-ribbon.webp) center / 100% 100% no-repeat; color: #4a2410; font-weight: 800; font-size: 1.05em; }
   .eyebrow { display: inline-block; font-size: .8em; font-weight: 700; color: #fff; background: var(--accent); border-radius: 1em; padding: .12em .8em; margin-bottom: .5em; }
   .phone { width: 13.5em; margin: 0 auto .9em; background: #2c2622; border-radius: 1.3em; padding: .9em .6em .7em; box-shadow: 0 .3em 0 var(--shade); }
   .phone .time { color: #fff; font-weight: 800; font-size: 1.5em; direction: ltr; margin-bottom: .35em; font-variant-numeric: tabular-nums; }
@@ -188,12 +191,14 @@
   .note:nth-child(3) { animation-delay: .45s; } .note:nth-child(4) { animation-delay: .9s; }
   @keyframes notein { from { opacity: 0; transform: translateY(-1em) scale(.8); } to { opacity: 1; transform: none; } }
   .note b { flex: none; min-width: 1.7em; height: 1.7em; border-radius: 1em; background: var(--alert); color: #fff; display: grid; place-items: center; font-weight: 800; }
-  .hero { position: relative; width: 7.5em; height: 7.6em; margin: -3.6em auto .2em; background: url(claude.webp) 50% 12% / 6.9em auto no-repeat; animation: bob 1.3s ease-in-out infinite alternate; }
+  .hero::before { content: ""; position: absolute; left: 50%; top: 50%; width: 11em; height: 11em; margin: -5.5em 0 0 -5.5em; background: url(ui-burst.webp) center / contain no-repeat; z-index: -1; animation: spin 14s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hero { position: relative; z-index: 0; width: 7.5em; height: 7.6em; margin: -4.4em auto .2em; background: url(claude.webp) 50% 12% / 6.9em auto no-repeat; animation: bob 1.3s ease-in-out infinite alternate; }
   .hero svg { position: absolute; left: 3.05em; top: 4.55em; width: 1.35em; height: 1.35em; fill: #fff1df; opacity: .92; }
   @keyframes bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-.35em) rotate(3deg); } }
-  .skill { display: inline-flex; align-items: center; gap: .5em; background: #fdebd3; border-radius: 2em; padding: .25em .9em .25em .3em; margin-bottom: .6em; font-weight: 800; font-size: 1.15em; }
-  .skill i { width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--accent); border: .12em solid var(--ink); display: grid; place-items: center; }
-  .skill svg { width: 1.05em; height: 1.05em; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .skill { display: inline-flex; align-items: center; gap: .45em; background: rgba(255, 255, 255, .45); border-radius: 2em; padding: .15em .9em .15em .2em; margin-bottom: .6em; font-weight: 800; font-size: 1.15em; }
+  .skill i { width: 2.4em; height: 2.4em; border-radius: 50%; background: url(ui-skill-1.webp) center / 106% no-repeat; }
+  .skill svg { display: none; width: 1.05em; height: 1.05em; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
   #dbg { position: fixed; left: 8px; bottom: 8px; direction: ltr; font: 12px/1.4 ui-monospace, monospace; color: var(--ink); background: rgba(255, 255, 255, .75); padding: 6px 8px; border-radius: 6px; white-space: pre; }
   @media (prefers-reduced-motion: reduce) { .hero, #halo i, .tip.on { animation: none; } }
@@ -224,7 +229,7 @@
         <div class="c" id="cLegR"></div>
         <div class="c" id="cArmL"></div>
         <div class="c" id="cArmR"></div>
-        <div id="cBody"><div class="cf" id="cfIdle" style="background-image:url(claude.webp)"></div><div class="cf" id="cfBlink" style="background-image:url(claude-blink.webp)"></div><div class="cf" id="cfCaught" style="background-image:url(claude-caught.webp)"></div><svg id="cmark" viewBox="0 0 100 100" aria-hidden="true"><path class="spark" d=""/></svg></div>
+        <div id="cBody"><div class="cf" id="cfIdle" style="background-image:url(claude.webp)"></div><div class="cf" id="cfBlink" style="background-image:url(claude-f-blink.webp)"></div><div class="cf" id="cfCaught" style="background-image:url(claude-f-caught.webp)"></div><svg id="cmark" viewBox="0 0 100 100" aria-hidden="true"><path class="spark" d=""/></svg></div>
       </div>
     </div>
   </div>
@@ -292,7 +297,7 @@
   <div class="cardw" id="card2" hidden>
     <div class="gcard">
       <div class="hero"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="spark" d=""/></svg></div>
-      <div><span class="eyebrow">סקיל חדש</span></div>
+      <div class="ribbon">סקיל חדש</div>
       <div class="skill"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg></i>ניהול משימות</div>
       <p id="txSkill"></p>
       <button type="button" class="btn" id="go2">ממשיכים</button>
@@ -376,13 +381,13 @@
   // Rigs are in character-image pixels (1024 x 1536). Each part is the same image cut by a polygon.
   // An outfit is just another image drawn with the same rig; the head always comes from the base image, so the face never changes.
   var CHARS = {
-    woman: { img: 'woman.webp', img2: 'woman-blink.webp', feet: [512, 1492], eyes: [375, 335, 675, 495], parts: {
+    woman: { img: 'woman.webp', img2: 'woman-eyes.webp', feet: [512, 1492], eyes: [375, 335, 675, 495], parts: {
       legs:  { poly: [[400,815],[640,815],[660,1050],[660,1300],[730,1400],[730,1536],[290,1536],[290,1400],[370,1300],[378,1050]] },
       armL:  { pivot: [355, 870], poly: [[305,868],[398,868],[392,900],[372,1000],[360,1120],[225,1120],[225,950]] },
       armR:  { pivot: [672, 870], poly: [[628,868],[722,868],[800,950],[800,1125],[680,1125],[668,1000],[645,890]] },
       head:  { pivot: [512, 625], poly: [[0,0],[1024,0],[1024,622],[575,622],[565,655],[460,655],[450,622],[0,622]] },
       torso: { pivot: [512, 830], poly: [[455,618],[570,618],[630,668],[728,790],[726,885],[610,890],[600,822],[437,822],[425,890],[305,885],[303,790],[395,668]] } } },
-    man: { img: 'man.webp', img2: 'man-blink.webp', feet: [512, 1500], eyes: [405, 290, 655, 445], parts: {
+    man: { img: 'man.webp', img2: 'man-eyes.webp', feet: [512, 1500], eyes: [405, 290, 655, 445], parts: {
       legs:  { poly: [[415,915],[640,915],[645,1300],[735,1400],[735,1536],[290,1536],[290,1400],[385,1300]] },
       armL:  { pivot: [355, 895], poly: [[298,890],[410,890],[410,960],[385,1010],[380,1180],[225,1180],[225,980]] },
       armR:  { pivot: [700, 895], poly: [[640,890],[752,890],[810,960],[815,1190],[675,1190],[662,1010],[645,960]] },
@@ -400,6 +405,7 @@
     var LIM = [185, 0, 815, 1536], headAt = [0, 0];
     Object.keys(R.parts).forEach(function (k) { var p = R.parts[k], at = cut(el[k], p.poly, p.pivot, Q, LIM); if (k === 'head') headAt = at; });
     var y = R.eyes; cut(H.blinkEl, [[y[0], y[1]], [y[2], y[1]], [y[2], y[3]], [y[0], y[3]]], null, Q);
+    H.blinkEl.style.backgroundSize = ((y[2] - y[0]) * Q) + 'px ' + ((y[3] - y[1]) * Q) + 'px'; H.blinkEl.style.backgroundPosition = '0 0';   // the blink image is just the eye area
     H.blinkEl.style.left = ((y[0] - headAt[0]) * Q) + 'px'; H.blinkEl.style.top = ((y[1] - headAt[1]) * Q) + 'px';   // it sits inside the head piece
     b.style.transformOrigin = (R.feet[0] * Q) + 'px ' + (R.feet[1] * Q) + 'px';
     H.hit = mk('hhit', charsLayer); H.hit.setAttribute('role', 'button'); H.hit.setAttribute('aria-label', name === 'woman' ? 'הדמות הראשונה' : 'הדמות השנייה');
@@ -479,7 +485,7 @@
 
   // ---- the creature ----
   var crit = $('crit'), critIn = $('critIn'), slot = $('slot'), heldLayer = $('heldLayer');
-  var cKeep = ['claude.webp', 'claude-blink.webp', 'claude-caught.webp'].map(function (u) { var im = new Image(); im.src = u; if (im.decode) im.decode().catch(function () {}); return im; });
+  var cKeep = ['claude.webp', 'claude-f-blink.webp', 'claude-f-caught.webp'].map(function (u) { var im = new Image(); im.src = u; if (im.decode) im.decode().catch(function () {}); return im; });
   var cParts = {
     cLegL: { pivot: [372, 1072], poly: [[452,1245],[452,1100],[444,1066],[372,1045],[305,1035],[232,1120],[232,1245]] },
     cLegR: { pivot: [622, 1070], poly: [[552,1245],[552,1100],[560,1064],[620,1046],[688,1036],[770,1120],[770,1245]] },
@@ -490,7 +496,8 @@
   var cEl = {};
   var bodyAt = [0, 0];
   Object.keys(cParts).forEach(function (k) { var e = cEl[k] = $(k), q = cParts[k], at = cut(e, q.poly, q.pivot, Q); if (k === 'cBody') bodyAt = at; });
-  ['cfIdle', 'cfBlink', 'cfCaught'].forEach(function (id) { var f = $(id); f.style.backgroundSize = (1024 * Q) + 'px ' + (1536 * Q) + 'px'; f.style.backgroundPosition = (-bodyAt[0] * Q) + 'px ' + (-bodyAt[1] * Q) + 'px'; });
+  var fi = $('cfIdle'); fi.style.backgroundSize = (1024 * Q) + 'px ' + (1536 * Q) + 'px'; fi.style.backgroundPosition = (-bodyAt[0] * Q) + 'px ' + (-bodyAt[1] * Q) + 'px';
+  ['cfBlink', 'cfCaught'].forEach(function (id) { var f = $(id); f.style.backgroundSize = '100% 100%'; f.style.backgroundPosition = '0 0'; });   // these two images are already cropped to the body
   var cm = $('cmark'); cm.style.left = ((398 - bodyAt[0]) * Q) + 'px'; cm.style.top = ((838 - bodyAt[1]) * Q) + 'px'; cm.style.width = cm.style.height = (200 * Q) + 'px';
   var cp = $('critPad'); cp.style.left = (120 * Q) + 'px'; cp.style.top = (60 * Q) + 'px'; cp.style.width = (780 * Q) + 'px'; cp.style.height = (1200 * Q) + 'px';
   var cFace = '', faceEl = { idle: $('cfIdle'), blink: $('cfBlink'), caught: $('cfCaught') };
@@ -614,9 +621,9 @@
   var G = { phase: 'boot', t: 0, idle: 0, fails: 0, reach: 150, count: 0, nextCount: 0, clock: 450, clockTo: 450 };
   function fmt(m) { var h = Math.floor(m / 60), mm = Math.round(m % 60); return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
   function show(id) { ['card1', 'card2', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
-  function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) { s[i].className = 'slot'; s[i].innerHTML = LOCK; } }
+  function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }
   var kitchenReady = false;
-  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; $('hlogo').src = 'logo.webp'; }
+  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; $('hlogo').src = 'logo-s.webp'; }
   function screen(name) {
     $('splash').hidden = name !== 'welcome'; $('backdrop').hidden = name !== 'pick';
     $('kitchen').hidden = $('kitchenTop').hidden = name !== 'game';
@@ -666,7 +673,7 @@
   $('phoneHit').addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'ring') setPhase('card1'); });
   $('go1').addEventListener('click', function () { setPhase('play'); });
   $('go2').addEventListener('click', function () {
-    show(null); var s = document.querySelector('.slot[data-n="1"]'); s.className = 'slot on'; s.innerHTML = SKILL1;
+    show(null); document.querySelector('.slot[data-n="1"]').className = 'slot on';
     G.clockTo = 540; setPhase('roll');
   });
   $('go3').addEventListener('click', function () { wipe(function () { setPhase('welcome'); }); });
@@ -721,7 +728,7 @@
   setPhase('welcome');
   var ph = /phase=(\w+)/.exec(qs);
   if (ph && ph[1] !== 'welcome') {
-    if (ph[1] === 'end') { var s1 = document.querySelector('.slot[data-n="1"]'); s1.className = 'slot on'; s1.innerHTML = SKILL1; clockT.textContent = '09:00'; }
+    if (ph[1] === 'end') { document.querySelector('.slot[data-n="1"]').className = 'slot on'; clockT.textContent = '09:00'; }
     if (ph[1] !== 'pick') setPhase('start');
     setPhase(ph[1]);
   }

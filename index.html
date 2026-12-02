@@ -112,6 +112,8 @@
            opacity: 0; transform: scale(.6); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
   .hring.on { opacity: 1; transform: none; }
   .human { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform, opacity; }
+  .human.dim { filter: grayscale(1) brightness(.9); }   /* the one that is not chosen */
+  h1.ask.pop { animation: pop .25s ease-out; }
   .human .hb, .human .hu { position: absolute; left: 0; top: 0; width: 0; height: 0; }
   .human .p { position: absolute; background-image: var(--img); background-repeat: no-repeat; will-change: transform; }
   .human .blink { background-image: var(--img2); opacity: 0; }
@@ -251,7 +253,7 @@
   <div class="screen" id="scPick" hidden>
     <div class="top">
       <div class="pre">אני וקלוד</div>
-      <h1 class="ask">אז מי אתם היום?</h1>
+      <h1 class="ask" id="askT">אני מפתחת למידה</h1>
       <p class="lead" style="margin-top:.2em">בחרו דמות ובואו נתחיל.</p>
     </div>
     <div class="bottom">
@@ -453,10 +455,15 @@
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקש.' }
   };
   var T = TEXT.woman;
+  function marks() {   // ring under the chosen one, the other one in black and white; only on the pick screen
+    for (var k in people) { var on = G.phase === 'pick'; people[k].ring.classList.toggle('on', on && k === chosen); people[k].root.classList.toggle('dim', on && k !== chosen); }
+  }
   function choose(name, quiet) {
     chosen = name; hero = people[name]; T = TEXT[name];
     $('txDo').textContent = T.todo; $('txSkill').textContent = T.skill; $('tipCrit').textContent = T.catchMe;
-    for (var k in people) people[k].ring.classList.toggle('on', G.phase === 'pick' && k === name);
+    marks();
+    var ask = $('askT'), title = name === 'woman' ? 'אני מפתחת למידה' : 'אני מפתח למידה';
+    if (ask.textContent !== title) { ask.textContent = title; ask.classList.remove('pop'); void ask.offsetWidth; ask.classList.add('pop'); }
     if (!quiet) hero.hop();
   }
 
@@ -632,7 +639,8 @@
     $('phoneHit').style.pointerEvents = p === 'ring' ? 'auto' : 'none';
     halo.style.opacity = p === 'play' ? .45 : 0;
     var k;
-    for (k in people) { people[k].hit.style.pointerEvents = p === 'pick' ? 'auto' : 'none'; people[k].ring.classList.toggle('on', p === 'pick' && k === chosen); }
+    for (k in people) people[k].hit.style.pointerEvents = p === 'pick' ? 'auto' : 'none';
+    marks();
     if (p === 'welcome') {
       G.fails = 0; G.reach = 150; G.count = 0; G.clock = G.clockTo = 450; clockT.textContent = fmt(450); slots(); show(null);
       for (k in people) { people[k].put(0, 0, 0.3, 0); people[k].lookHold = null; }

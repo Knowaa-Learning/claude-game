@@ -162,11 +162,13 @@
   #goPlay { --art: url(btn-work.webp); --ar: 4.29; height: 3.3em; } #goRandom { --art: url(btn-random.webp); --ar: 4.1; height: 2.7em; }
   .row { display: flex; justify-content: center; align-items: center; gap: .6em; flex-wrap: wrap; }
 
-  #clock { position: absolute; left: .4em; top: -.5em; width: 7.2em; aspect-ratio: 492 / 199; background: url(ui-clock.webp) center / 100% 100% no-repeat; direction: ltr; }
+  #clock { position: absolute; left: 50%; top: .1em; margin-left: -3.6em; width: 7.2em; aspect-ratio: 492 / 199; font-size: 1.9em; background: url(ui-clock.webp) center / 100% 100% no-repeat; direction: ltr;
+           opacity: 0; transform: scale(.4); transition: opacity .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+  #clock.show { opacity: 1; transform: none; }
+  #hlogo { transition: opacity .2s; } body.clocking #hlogo { opacity: 0; }
   #clock svg { display: none; }
   #clockT { position: absolute; left: 30%; right: 5%; top: 40%; bottom: 10%; display: flex; align-items: center; justify-content: center; gap: .07em; font-size: .92em; }
   .dg { display: block; flex: none; height: 1em; background: url(ui-digits.webp) no-repeat; background-size: auto 100%; }
-  #clock.tick { animation: pop .3s ease-out; }
   #skills { position: relative; display: inline-block; width: 15.5em; aspect-ratio: 585 / 170; background: url(ui-tray.webp) center / 100% 100% no-repeat; }
   .slot { position: absolute; top: 49%; width: 16.5%; aspect-ratio: 1; transform: translate(-50%, -50%); background: url(ui-lock.webp) center / contain no-repeat; opacity: .5; }
   .slot[data-n="1"] { left: 84.1%; } .slot[data-n="2"] { left: 61.5%; } .slot[data-n="3"] { left: 39%; } .slot[data-n="4"] { left: 16.4%; }
@@ -658,6 +660,7 @@
     for (var i = 0; i < t.length; i++) { var g = GLYPH[t[i] === ':' ? 10 : +t[i]]; html += '<i class="dg" style="width:' + (g[1] / 95).toFixed(3) + 'em;background-position:' + (-g[0] / 95).toFixed(3) + 'em 0"></i>'; }
     clockT.innerHTML = html;
   }
+  function clockShow(on) { $('clock').classList.toggle('show', on); document.body.classList.toggle('clocking', on); }
   function fmt(m) { var h = Math.floor(m / 60), mm = Math.round(m % 60); return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
   function show(id) { ['card1', 'card2', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }
@@ -680,7 +683,8 @@
     setTimeout(function () { fn(); setTimeout(function () { wipeEl.classList.remove('on'); wiping = false; }, 60); }, 210);
   }
   function setPhase(p) {
-    G.phase = p; G.t = 0; G.idle = 0;
+    G.phase = p; G.t = 0; G.idle = 0; G.cs = 0;
+    if (p !== 'start' && p !== 'roll') clockShow(false);
     screen(p === 'welcome' ? 'welcome' : p === 'pick' ? 'pick' : 'game');
     stage.classList.toggle('ringing', p === 'ring');
     pscreen.className = p === 'ring' ? 'ring' : (p === 'solved' || p === 'card2' || p === 'end' || p === 'roll') ? 'solved' : '';
@@ -697,7 +701,7 @@
     }
     if (p === 'pick') { for (k in people) { var s2 = SPOT_PICK[k]; people[k].wear('work'); people[k].put(s2[0], s2[1], s2[2], 1); } hero.hop(); }
     if (p === 'start') {
-      hero.wear('pj');
+      hero.wear('pj'); G.clock = 420; G.clockTo = 450; setClock(fmt(420));
       for (k in people) { if (k === chosen) people[k].put(SPOT_PLAY[0], SPOT_PLAY[1], SPOT_PLAY[2], 1); else people[k].put(0, 0, 0.3, 0); }
       cs.mode = 'off';
     }
@@ -736,13 +740,21 @@
   }
   function flowFrame(dt) {
     G.t += dt;
-    if (G.phase === 'start' && G.t > 0.5) setPhase('intro');
-    if (G.phase === 'intro' && G.t > 2.2) setPhase('ring');
+    // every scene opens with the clock: it pops in above the kitchen, runs to the scene's hour, and leaves
+    if (G.phase === 'start') {
+      if (G.t > 0.3 && G.cs === 0) { clockShow(true); G.cs = 1; }
+      if (G.t > 0.75) { G.clock = Math.min(G.clockTo, G.clock + dt * 38); setClock(fmt(G.clock)); }
+      if (G.t > 2.2 && G.cs === 1) { clockShow(false); G.cs = 2; }
+      if (G.t > 2.55) setPhase('intro');
+    }
+    if (G.phase === 'intro' && G.t > 1.0) setPhase('ring');
     if (G.phase === 'ring' && G.count < 10 && G.t > G.nextCount) { G.count++; G.nextCount = G.t + Math.max(0.09, 0.3 - G.count * 0.02); badge.textContent = G.count; badge.className = ''; void badge.offsetWidth; badge.className = 'pop'; }
     if (G.phase === 'solved' && G.t > 1.5) setPhase('card2');
-    if (G.phase === 'roll') {
-      G.clock = Math.min(G.clockTo, G.clock + dt * 90); setClock(fmt(G.clock));
-      if (G.clock >= G.clockTo && G.t > 1.6) { $('clock').className = 'tick'; setPhase('end'); }
+    if (G.phase === 'roll') {   // the same clock moment, running on to the next scene's hour
+      if (G.cs === 0) { clockShow(true); G.cs = 1; }
+      if (G.t > 0.5) { G.clock = Math.min(G.clockTo, G.clock + dt * 95); setClock(fmt(G.clock)); }
+      if (G.clock >= G.clockTo && G.t > 2.1 && G.cs === 1) { clockShow(false); G.cs = 2; }
+      if (G.cs === 2 && G.t > 2.45) setPhase('end');
     }
   }
 
@@ -773,6 +785,7 @@
   if (ph && ph[1] !== 'welcome') {
     if (ph[1] === 'end') { document.querySelector('.slot[data-n="1"]').className = 'slot on'; setClock('09:00'); }
     if (ph[1] !== 'pick') setPhase('start');
+    if (ph[1] === 'roll') { G.clock = 450; G.clockTo = 540; setClock(fmt(450)); }
     setPhase(ph[1]);
   }
   requestAnimationFrame(frame);

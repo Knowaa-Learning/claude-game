@@ -118,12 +118,16 @@
   /* the cable: one rope path drawn four times (shadow, body, shine, travelling pulse), and a plug that follows its end */
   #cable { left: 0; top: 0; pointer-events: none; overflow: visible; }
   #cable path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  #cabA { stroke: rgba(60, 30, 10, .22); stroke-width: 20; transform: translateY(7px); }
-  #cabB { stroke: #4b4154; stroke-width: 15; }
-  #cabC { stroke: #8a7d96; stroke-width: 4; transform: translateY(-3.5px); }
-  #cabP { stroke: #ffd76a; stroke-width: 9; stroke-dasharray: 70 3000; opacity: 0; }
+  #cabA { stroke: rgba(60, 30, 10, .22); stroke-width: 15; transform: translateY(6px); }
+  #cabB { stroke: #5b4b8f; stroke-width: 11; }
+  #cabC { stroke: #9486c8; stroke-width: 3; transform: translateY(-2.5px); }
+  #cabP { stroke: #ffd76a; stroke-width: 7; stroke-dasharray: 70 3000; opacity: 0; }
+  /* the grown Claude of scene 2: two whole images (asking / celebrating), moved as one piece */
+  #beg { left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; transform-origin: 0 0; }
+  #beg img { position: absolute; max-width: none; }
+  #begA { left: -195px; top: -527px; width: 416px; height: 530px; } #begB { left: -172px; top: -526px; width: 338px; height: 529px; opacity: 0; }
   #plug { left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; }
-  #plug i { position: absolute; left: -10px; top: -25px; width: 60px; height: 50px; box-sizing: border-box; border-radius: 15px; background: #f6ead8; border: 6px solid #4b4154; box-shadow: inset 0 -7px 0 rgba(0, 0, 0, .12); }
+  #plug i { position: absolute; left: -10px; top: -25px; width: 60px; height: 50px; box-sizing: border-box; border-radius: 15px; background: #f6ead8; border: 6px solid #5b4b8f; box-shadow: inset 0 -7px 0 rgba(0, 0, 0, .12); }
   #plug i::before, #plug i::after { content: ""; position: absolute; left: 100%; margin-left: 5px; width: 20px; height: 8px; border-radius: 0 4px 4px 0; background: #a9a2b3; }
   #plug i::before { top: 6px; } #plug i::after { bottom: 6px; }
   #plugHit { left: 0; top: 0; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; touch-action: none; cursor: grab; }
@@ -314,6 +318,7 @@
   <div class="tip" id="tipCrit"></div>
   </div>
   <div id="heldLayer"></div>
+  <div id="beg" style="display:none"><img id="begA" data-src="beg.webp" alt=""><img id="begB" data-src="beg-happy.webp" alt=""></div>
   <svg id="cable" viewBox="0 0 1024 1536" width="1024" height="1536" aria-hidden="true" style="display:none"><path id="cabA"/><path id="cabB"/><path id="cabC"/><path id="cabP"/></svg>
   <div id="plug" style="display:none"><i></i></div>
   <div id="plugHit" role="button" aria-label="התקע של Claude" style="display:none"></div>
@@ -651,7 +656,7 @@
   ];
   var SCENES = {
     1: { spots: SPOTS,  target: PHONE, diveDy: -40, hero: SPOT_PLAY,         wear: 'pj',   from: 420, to: 450, tipAt: [236, 520] },
-    2: { spots: SPOTS2, target: SOCK,  diveDy: 0,   hero: [405, 1252, 0.43], wear: 'work', from: 450, to: 565, tipAt: [150, 615] }
+    2: { spots: SPOTS2, target: SOCK,  diveDy: 0,   hero: [425, 1252, 0.43], wear: 'work', from: 450, to: 565, tipAt: [150, 615] }
   };
   var SC = SCENES[1], SP = SPOTS, TG = PHONE;
   var cs = { ox: 0, oy: 0, mode: 'off', t: 0, spot: null, last: -1, k: 0.22, blinkAt: 0.7, px: 0, py: 0, vx: 0, vy: 0, th: 0, om: 0, tx: 0, ty: 0, ground: 0, fall: 0, fx: 0, fy: 0, fk: 0, walls: false };
@@ -698,18 +703,6 @@
     if (holdHeld && cs.mode !== 'held') { heldLayer.appendChild(crit); cs.ox = cs.oy = 0; anchor(TUFT); face('caught'); cs.mode = 'held'; cs.px = cs.tx = 560; cs.py = cs.ty = 520; cs.th = +holdHeld[1]; cs.k = 0.3; crit.style.opacity = 1; }
     if (cs.mode === 'off') { crit.style.display = 'none'; return; }
     crit.style.display = '';
-    if (cs.mode === 'beg') {   // scene 2: he stands by the desk, one hand up, the other holding the plug out
-      if (crit.parentNode !== heldLayer) { heldLayer.appendChild(crit); cs.ox = cs.oy = 0; anchor(EYES); }
-      crit.style.opacity = 1;
-      var happy = cable.mode === 'on' || cable.mode === 'in', grow = back(Math.min(1, cs.t / 0.35));
-      var by = happy ? -Math.abs(Math.sin(t * 9)) * 16 : Math.sin(t * 5) * 3;
-      var aR = happy ? -70 + Math.sin(t * 18) * 14 : -42 + Math.sin(t * 5) * 4, aL = happy ? 70 + Math.sin(t * 18 + 1) * 14 : 58 + Math.sin(t * 11) * 16;
-      place(BEG[0], BEG[1] + by, 0, BEG[2] * grow); limbs(aL, aR, 0, 0);
-      face(!happy && (t % 2.9) < 0.13 ? 'blink' : 'idle');
-      var ra = aR * Math.PI / 180;
-      cable.bob = by; cable.hand = [BEG[0] + (290 + 105 * Math.cos(ra)) * BEG[2], BEG[1] + by + (138 + 105 * Math.sin(ra)) * BEG[2]];
-      return;
-    }
     if (cs.mode === 'wait') { crit.style.opacity = 0; if (cs.t > 0 || holdPeek) nextSpot(); if (holdPeek) { cs.mode = 'stay'; cs.t = 0; cs.blinkAt = 99; } return; }
 
     if (cs.mode === 'in' || cs.mode === 'stay' || cs.mode === 'out') {
@@ -771,13 +764,26 @@
   }
 
   // ---- scene 2: the cable. A rope of linked points from Claude to the plug; the player drags the plug into the socket. ----
-  var BEG = [172, 1112, 0.2], CN = 18, CLEN = 740, FLOOR = 1240, PLUG_IN = [SOCK[0] - 27, SOCK[1]];
-  var cable = { mode: 'off', t: 0, x: [], y: [], px: [], py: [], tx: 0, ty: 0, gx: 0, gy: 0, fx: 0, fy: 0, ex: 0, ey: 0, hand: [BEG[0] + 80, BEG[1] - 6], bob: 0, ang: -0.6 };
+  var BEG = [158, 1236, 0.66], REST = [318, 1236], CN = 18, CLEN = 700, FLOOR = 1240, PLUG_IN = [SOCK[0] - 27, SOCK[1]];   // BEG: his feet and scale
+  var beg = { on: false, t: 0 }, begEl = $('beg'), begA = $('begA'), begB = $('begB');
+  // He breathes and sways while asking, and hops once the plug is in. The cable leaves his fist: that point is worked out from the same motion.
+  function begFrame(t, dt) {
+    begEl.style.display = beg.on ? '' : 'none';
+    if (!beg.on) return;
+    beg.t += dt;
+    var happy = cable.mode === 'on' || cable.mode === 'in', grow = back(Math.min(1, beg.t / 0.35)), k = BEG[2] * grow;
+    var hop = happy ? -Math.abs(Math.sin(t * 8.5)) * 26 : 0, rot = happy ? Math.sin(t * 8.5) * 3 : Math.sin(t * 2.2) * 1.8, sy = happy ? 1 + Math.abs(Math.sin(t * 8.5)) * 0.04 : 1 + Math.sin(t * 3.1) * 0.014;
+    begEl.style.transform = 'translate(' + BEG[0] + 'px,' + (BEG[1] + hop) + 'px) rotate(' + rot + 'deg) scale(' + k + ',' + (k * sy) + ')';
+    begA.style.opacity = happy ? 0 : 1; begB.style.opacity = happy ? 1 : 0;
+    var fx = happy ? 327 - 172 : 412 - 195, fy = (happy ? 345 - 526 : 244 - 527) * sy, a = rot * Math.PI / 180;
+    cable.ax = BEG[0] + (fx * Math.cos(a) - fy * Math.sin(a)) * k; cable.ay = BEG[1] + hop + (fx * Math.sin(a) + fy * Math.cos(a)) * k;
+  }
+  var cable = { mode: 'off', t: 0, x: [], y: [], px: [], py: [], tx: 0, ty: 0, gx: 0, gy: 0, fx: 0, fy: 0, ex: 0, ey: 0, hand: REST, ax: 300, ay: 1050, ang: 0 };
   var cabSvg = $('cable'), cabPaths = [$('cabA'), $('cabB'), $('cabC'), $('cabP')], plugEl = $('plug'), plugHit = $('plugHit');
   function cableStart() {
-    var ax = BEG[0] + 14, ay = BEG[1] + 78, h = cable.hand;
+    var ax = BEG[0] + 143, ay = BEG[1] - 187, h = cable.hand; cable.ax = ax; cable.ay = ay;
     for (var i = 0; i < CN; i++) { var u = i / (CN - 1), sag = Math.sin(u * Math.PI); cable.x[i] = cable.px[i] = ax + (h[0] - ax) * u + sag * 130; cable.y[i] = cable.py[i] = Math.min(FLOOR, ay + (h[1] - ay) * u + sag * 60); }
-    cable.mode = 'rest'; cable.t = 0; cable.ang = -0.6; cable.ex = h[0]; cable.ey = h[1];
+    cable.mode = 'rest'; cable.t = 0; cable.ang = 0; cable.ex = h[0]; cable.ey = h[1];
   }
   function plugSnap() { cable.mode = 'in'; cable.t = 0; cable.fx = cable.ex; cable.fy = cable.ey; halo.style.opacity = 0; }
   function cableFrame(t, dt) {
@@ -785,7 +791,7 @@
     cabSvg.style.display = plugEl.style.display = on ? '' : 'none'; plugHit.style.display = on && G.phase === 'play' ? '' : 'none';
     if (!on) return;
     cable.t += dt;
-    var ax = BEG[0] + 14, ay = BEG[1] + 78 + cable.bob, ex, ey, n = CN - 1, i, k, u;
+    var ax = cable.ax, ay = cable.ay, ex, ey, n = CN - 1, i, k, u;
     if (cable.mode === 'held') {
       ex = cable.tx; ey = Math.min(FLOOR, cable.ty);
       var dx = ex - ax, dy = ey - ay, d = Math.sqrt(dx * dx + dy * dy), m = CLEN * 0.95; if (d > m) { ex = ax + dx * m / d; ey = ay + dy * m / d; }
@@ -813,7 +819,7 @@
     for (i = 0; i < 4; i++) cabPaths[i].setAttribute('d', dd);
     var lit = cable.mode === 'on';
     cabPaths[3].style.opacity = lit ? 1 : 0; if (lit) cabPaths[3].style.strokeDashoffset = (70 - ((cable.t * 1.7) % 1) * (CLEN + 160)).toFixed(0);
-    var want = (cable.mode === 'in' || lit) ? 0 : cable.mode === 'rest' ? -0.6 : Math.atan2(ey - Y[n - 2], ex - X[n - 2]), da = want - cable.ang;
+    var want = (cable.mode === 'in' || lit || cable.mode === 'rest') ? 0 : Math.atan2(ey - Y[n - 2], ex - X[n - 2]), da = want - cable.ang;
     while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
     cable.ang += da * Math.min(1, dt * 14);
     plugEl.style.transform = 'translate(' + ex + 'px,' + ey + 'px) rotate(' + cable.ang + 'rad)';
@@ -877,7 +883,7 @@
   function setPhase(p) {
     G.phase = p; G.t = 0; G.idle = 0; G.cs = 0;
     if (p !== 'start' && p !== 'roll' && p !== 'slide') clockShow(false);
-    if (p === 'welcome' || p === 'start' || p === 'slide') cable.mode = 'off';
+    if (p === 'welcome' || p === 'start' || p === 'slide') { cable.mode = 'off'; beg.on = false; }
     screen(p === 'welcome' ? 'welcome' : p === 'pick' ? 'pick' : 'game');
     var two = G.scene === 2;
     stage.classList.toggle('ringing', p === 'ring' && !two);
@@ -911,7 +917,7 @@
     }
     if (p === 'ring') { G.count = 1; G.nextCount = 0.25; badge.textContent = '1'; hero.lookHold = 5; }
     if (p === 'card1') { if (two) { show('card1b'); playTiles(); } else { show('card1'); playNotes(); } }
-    if (p === 'play') { show(null); hero.lookHold = null; if (two) { cs.mode = 'beg'; cs.t = 0; cableStart(); } else { cs.mode = 'wait'; cs.t = -0.4; } }
+    if (p === 'play') { show(null); hero.lookHold = null; if (two) { cs.mode = 'off'; beg.on = true; beg.t = 0; cableStart(); } else { cs.mode = 'wait'; cs.t = -0.4; } }
     if (p === 'solved') { hero.lookHold = 4; }
     if (p === 'card2') { if (two) { show('card2b'); openTiles(); } else { show('card2'); playEvo(); } }
     if (p === 'end') show('card3');
@@ -1025,7 +1031,7 @@
     var late = G.idle > HINT_AFTER || forceTip, onPhone = late && (G.phase === 'ring' || (G.phase === 'play' && held));
     var text = held ? T.drop : G.scene === 2 ? T.tap2 : T.tapPhone; if (tipPhone.textContent !== text) tipPhone.textContent = text;
     tipPhone.classList.toggle('on', onPhone);
-    var peeking = G.phase === 'play' && (two ? cable.mode === 'rest' : cs.mode === 'stay' && cs.spot), tp = two ? [BEG[0] - 40, BEG[1] - 235, 'tl'] : peeking ? cs.spot.tip : null;
+    var peeking = G.phase === 'play' && (two ? cable.mode === 'rest' : cs.mode === 'stay' && cs.spot), tp = two ? [BEG[0] - 70, BEG[1] - 470, 'tl'] : peeking ? cs.spot.tip : null;
     var ct = two ? T.plugMe : T.catchMe; if (tipCrit.textContent !== ct) tipCrit.textContent = ct;
     if (peeking && late) { tipCrit.style.left = tp[0] + 'px'; tipCrit.style.top = tp[1] + 'px'; tipCrit.className = 'tip ' + tp[2] + ' on'; }
     else tipCrit.classList.remove('on');
@@ -1075,7 +1081,7 @@
       if (b.t > 0.9) { b.e.remove(); bits.splice(i, 1); continue; }
       b.e.style.transform = 'translate(' + b.x + 'px,' + b.y + 'px)'; b.e.style.opacity = 1 - b.t / 0.9;
     }
-    critFrame(t, dt); cableFrame(t, dt);
+    critFrame(t, dt); begFrame(t, dt); cableFrame(t, dt);
     frames++;
     if (now - fpsT > 500) { fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; if (!dbg.hidden) dbg.textContent = fps + ' fps  ' + G.phase + '\n' + window.innerWidth + 'x' + window.innerHeight + ' @' + window.devicePixelRatio + 'x'; }
     requestAnimationFrame(frame);

@@ -186,13 +186,16 @@
   .gcard p.do { color: var(--ink); font-weight: 700; margin-bottom: .9em; }
   .ribbon { position: relative; z-index: 1; width: 12.5em; aspect-ratio: 500 / 130; margin: .2em auto .5em; background: url(ui-ribbon.webp) center / 100% 100% no-repeat; color: transparent; overflow: hidden; }
   .eyebrow { display: inline-block; font-size: .8em; font-weight: 700; color: #fff; background: var(--accent); border-radius: 1em; padding: .12em .8em; margin-bottom: .5em; }
-  .phone { width: 13.5em; margin: 0 auto .9em; background: #2c2622; border-radius: 1.3em; padding: .9em .6em .7em; box-shadow: 0 .3em 0 var(--shade); }
-  .phone .time { color: #fff; font-weight: 800; font-size: 1.5em; direction: ltr; margin-bottom: .35em; font-variant-numeric: tabular-nums; }
-  .note { display: flex; align-items: center; gap: .5em; background: #fff6e6; border-radius: .7em; padding: .38em .55em; margin-top: .35em; text-align: start; font-size: .82em; font-weight: 700; color: var(--ink);
-          opacity: 0; animation: notein .4s cubic-bezier(.3, 1.4, .5, 1) forwards; }
-  .note:nth-child(3) { animation-delay: .45s; } .note:nth-child(4) { animation-delay: .9s; }
-  @keyframes notein { from { opacity: 0; transform: translateY(-1em) scale(.8); } to { opacity: 1; transform: none; } }
-  .note b { flex: none; min-width: 1.7em; height: 1.7em; border-radius: 1em; background: var(--alert); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  /* popup 1: the phone in the corner, and the notifications that burst out of it one after another */
+  .gcard.big { max-width: 23.5em; padding: 1em .9em 1.2em; }
+  .story { min-height: 5.9em; margin: 0 .3em .2em !important; color: var(--ink) !important; font-weight: 500; opacity: 0; transform: translateY(.4em); transition: opacity .45s, transform .45s; }
+  .after { opacity: 0; transition: opacity .45s .15s; }
+  .ready .story { opacity: 1; transform: none; } .ready .after { opacity: 1; }
+  .pstage { position: relative; height: 20em; margin: 0 0 .5em; direction: ltr; }
+  .pphone { position: absolute; right: 1%; bottom: 0; width: 31%; height: auto; transform-origin: 50% 90%; }
+  .pstage.go .pphone { animation: pbuzz .09s linear 26 alternate; }
+  @keyframes pbuzz { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+  .pn { position: absolute; width: 68%; height: auto; opacity: 0; will-change: transform, opacity; }
   .hero::before { content: ""; position: absolute; left: 50%; top: 50%; width: 11em; height: 11em; margin: -5.5em 0 0 -5.5em; background: url(ui-burst.webp) center / contain no-repeat; z-index: -1; animation: spin 14s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .hero { position: relative; z-index: 0; width: 7.5em; height: 7.6em; margin: -4.4em auto .2em; background: url(claude.webp) 50% 12% / 6.9em auto no-repeat; animation: bob 1.3s ease-in-out infinite alternate; }
@@ -286,16 +289,20 @@
   </div>
 
   <div class="cardw" id="card1" hidden>
-    <div class="gcard">
-      <div class="phone">
-        <div class="time">07:30</div>
-        <div class="note"><b>2</b><span>דדליינים להיום</span></div>
-        <div class="note"><b>5</b><span>שאלות שמחכות לתשובה</span></div>
-        <div class="note"><b>3</b><span>פגישות עד הצהריים</span></div>
+    <div class="gcard big" id="card1box">
+      <p class="story">עוד לא הספקת ללגום מהקפה של הבוקר, והטלפון כבר לא מפסיק לצפצף. ידעת שמצפה לך יום עמוס, אבל בכל זאת... תנו רגע לנשום!</p>
+      <div class="pstage" id="pstage">
+        <img class="pphone" data-src="popup-phone.webp" alt="">
+        <img class="pn" data-src="note-mail.webp" alt="תיבת דואר: 14 הודעות חדשות" style="left:30%;top:0" data-r="3">
+        <img class="pn" data-src="note-cal.webp" alt="הודעה מהיומן: ישיבת צוות הוקדמה" style="left:0;top:16%" data-r="-3">
+        <img class="pn" data-src="note-chat.webp" alt="הודעה מאפרת: אני מצפה לשיחת משוב שלנו היום" style="left:24%;top:33%" data-r="2">
+        <img class="pn" data-src="note-remind.webp" alt="תזכורת: הדרכת מנהלים, היום ההגשה" style="left:0;top:56%" data-r="-2">
+        <img class="pn" data-src="note-mom.webp" alt="אמא: לא לשכוח להביא קינוח לארוחת שישי" style="left:2%;top:73%" data-r="2">
       </div>
-      <p>היום רק התחיל, והטלפון כבר מלא בדדליינים, שאלות ופגישות.</p>
-      <p class="do" id="txDo"></p>
-      <button type="button" class="btn" id="go1">קדימה</button>
+      <div class="after">
+        <p class="do" id="txDo"></p>
+        <button type="button" class="btn" id="go1">קדימה</button>
+      </div>
     </div>
   </div>
 
@@ -663,7 +670,8 @@
   function show(id) { ['card1', 'card2', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }
   var kitchenReady = false;
-  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; ['woman-pj.webp', 'man-pj.webp'].forEach(function (u) { var i2 = new Image(); i2.src = u; }); $('hlogo').src = 'logo-s.webp'; }
+  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; ['woman-pj.webp', 'man-pj.webp'].forEach(function (u) { var i2 = new Image(); i2.src = u; });
+    var lazy = document.querySelectorAll('img[data-src]'); for (var li = 0; li < lazy.length; li++) lazy[li].src = lazy[li].getAttribute('data-src'); $('hlogo').src = 'logo-s.webp'; }
   function screen(name) {
     $('splash').hidden = name !== 'welcome'; $('backdrop').hidden = name !== 'pick';
     $('kitchen').hidden = $('kitchenTop').hidden = name !== 'game';
@@ -704,11 +712,33 @@
       cs.mode = 'off';
     }
     if (p === 'ring') { G.count = 1; G.nextCount = 0.25; badge.textContent = '1'; hero.lookHold = 5; }
-    if (p === 'card1') show('card1');
+    if (p === 'card1') { show('card1'); playNotes(); }
     if (p === 'play') { show(null); cs.mode = 'wait'; cs.t = -0.4; hero.lookHold = null; }
     if (p === 'solved') { hero.lookHold = 4; }
     if (p === 'card2') show('card2');
     if (p === 'end') show('card3');
+  }
+  // Popup 1: each notification flies out of the phone to its place; the text and the button arrive after the last one.
+  var noteAnims = [], noteTimer = 0;
+  function playNotes() {
+    var box = $('card1box'), st = $('pstage'), notes = st.querySelectorAll('.pn'), phone = st.querySelector('.pphone'), i;
+    box.classList.remove('ready'); st.classList.remove('go'); clearTimeout(noteTimer);
+    for (i = 0; i < noteAnims.length; i++) noteAnims[i].cancel(); noteAnims = [];
+    void st.offsetWidth; st.classList.add('go');
+    var pr = phone.getBoundingClientRect(), px = pr.left + pr.width * 0.5, py = pr.top + pr.height * 0.42;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, gap = calm ? 0 : 330, first = calm ? 0 : 350;
+    for (i = 0; i < notes.length; i++) {
+      var n = notes[i], r = n.getBoundingClientRect(), dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), rot = n.getAttribute('data-r') + 'deg';
+      n.style.transform = 'rotate(' + rot + ')';
+      if (!n.animate) { n.style.opacity = 1; continue; }
+      noteAnims.push(n.animate([
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.12) rotate(0deg)', opacity: 0 },
+        { opacity: 1, offset: 0.3 },
+        { transform: 'translate(0,0) scale(1.07) rotate(' + rot + ')', opacity: 1, offset: 0.78 },
+        { transform: 'translate(0,0) scale(1) rotate(' + rot + ')', opacity: 1 }
+      ], { duration: calm ? 1 : 520, delay: first + i * gap, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
+    }
+    noteTimer = setTimeout(function () { box.classList.add('ready'); }, first + (notes.length - 1) * gap + (calm ? 50 : 600));
   }
   function solved() { burst(PHONE[0], PHONE[1] - 60, 14); hero.hop(); setPhase('solved'); }
   $('goStart').addEventListener('click', function () { wipe(function () { setPhase('pick'); }); });

@@ -135,9 +135,7 @@
   #ui { position: fixed; top: 0; bottom: 0; pointer-events: none; direction: rtl; }
   .top { position: absolute; left: 0; right: 0; top: .6em; padding: 0 .9em; text-align: center; }
   .bottom { position: absolute; left: 0; right: 0; bottom: .6em; padding: 0 1em; text-align: center; }
-  .screen { transition: opacity .3s; }
-  .screen[hidden] { display: block !important; opacity: 0; visibility: hidden; pointer-events: none; }
-  .screen[hidden] * { pointer-events: none !important; }
+  /* a hidden screen is simply not rendered: screen changes happen behind the full-screen fade, so no cross-fade is needed */
 
   /* the game title: small label over a big display word */
   .logo { display: inline-block; line-height: 1; transform: rotate(-2deg); }
@@ -680,7 +678,7 @@
   var wipeEl = $('wipe'), wiping = false;
   function wipe(fn) {
     if (wiping) return; wiping = true; wipeEl.classList.add('on');
-    setTimeout(function () { fn(); setTimeout(function () { wipeEl.classList.remove('on'); wiping = false; }, 60); }, 210);
+    setTimeout(function () { fn(); setTimeout(function () { wipeEl.classList.remove('on'); wiping = false; }, 90); }, 260);   // swap only once the cover is fully opaque
   }
   function setPhase(p) {
     G.phase = p; G.t = 0; G.idle = 0; G.cs = 0;

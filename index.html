@@ -915,7 +915,7 @@
     if (p === 'welcome' || p === 'start' || p === 'slide') { cable.mode = 'off'; beg.on = false; }
     screen(p === 'welcome' ? 'welcome' : p === 'pick' ? 'pick' : 'game');
     var two = G.scene === 2;
-    if (p !== 'intro') $('toast').classList.remove('on');
+    if (!(two && (p === 'intro' || p === 'ring'))) $('toast').classList.remove('on'); else if (p === 'ring') $('toast').classList.add('on');
     stage.classList.toggle('ringing', p === 'ring' && !two);
     $('office').classList.toggle('calling', p === 'ring' && two);
     $('monGlow').className = two && (p === 'solved' || p === 'card2' || p === 'end') ? 'solved' : '';
@@ -1106,7 +1106,7 @@
       }
     }
     if (G.phase === 'intro') {
-      if (G.scene === 2) { $('toast').classList.toggle('on', G.t > 0.35 && G.t < 3.9); if (G.t > 4.2) setPhase('ring'); }
+      if (G.scene === 2) { if (G.t > 0.35) $('toast').classList.add('on'); if (G.t > 2.2) setPhase('ring'); }   // the message stays up until the computer is tapped
       else if (G.t > 1.0) setPhase('ring');
     }
     if (G.phase === 'ring' && G.count < 10 && G.t > G.nextCount) { G.count++; G.nextCount = G.t + Math.max(0.09, 0.3 - G.count * 0.02); badge.textContent = G.count; badge.className = ''; void badge.offsetWidth; badge.className = 'pop'; }

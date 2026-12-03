@@ -236,7 +236,7 @@
   .pn { position: absolute; width: 50%; height: auto; opacity: 0; will-change: transform, opacity; }
   /* scene 2 popups: the product tiles (placeholders until the painted ones arrive) */
   .gcard p.story2 { color: var(--ink); font-weight: 500; margin: 0 .4em .6em; }
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55em; margin: .2em .3em .7em; direction: rtl; }
+  .tiles { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: .55em; margin: .2em .3em .7em; direction: rtl; }
   .tile { position: relative; aspect-ratio: 1 / 1.02; border-radius: 1em; background: var(--c); box-shadow: inset 0 -.28em 0 rgba(0, 0, 0, .14), 0 .2em 0 rgba(74, 44, 23, .18);
           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25em; padding: .3em; color: #fff; transition: filter .3s, opacity .3s; }
   .tile svg { width: 2.5em; height: 2.5em; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -248,6 +248,10 @@
   .tile.pop { animation: pop .3s ease-out; }
   .tile.no { animation: tno .3s linear; }
   @keyframes tno { 25% { transform: translateX(-.25em); } 75% { transform: translateX(.25em); } }
+  /* what stands in the way of each locked product: a bubble that pops over the tile you tapped */
+  .tbub { position: absolute; z-index: 2; width: 11.5em; margin-left: -5.75em; padding: .45em .7em .5em; background: #fff; border: .16em solid var(--ink); border-radius: 1em; font-weight: 700; font-size: .92em; line-height: 1.25; color: var(--ink);
+          box-shadow: 0 .2em 0 var(--shade); text-align: center; opacity: 0; transform: translateY(-100%) scale(.5); transform-origin: 50% 100%; transition: opacity .18s, transform .28s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+  .tbub.on { opacity: 1; transform: translateY(-100%) scale(1); }
   .say { display: inline-block; margin: 0 auto .6em; padding: .3em .95em .4em; background: #fff; border: .16em solid var(--ink); border-radius: 1.3em; font-weight: 800; font-size: 1.2em; color: var(--ink);
          box-shadow: 0 .2em 0 var(--shade); opacity: 0; transform: scale(.5); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
   .said .say { opacity: 1; transform: none; }
@@ -915,7 +919,7 @@
   // Scene 2 popups: the product tiles. Only the first is open; the character sighs at it; after Claude, all of them open.
   var TILES = [
     ['לומדת Storyfine', '#e8703a', 'M4 6h16v10H4zM2 19h20M10 9l5 2-5 2z'],
-    ['סרטון', '#6f8fb8', 'M3 6h18v12H3zM10 9l5 3-5 3z'],
+    ['אנימציה', '#6f8fb8', 'M3 6h18v12H3zM10 9l5 3-5 3z'],
     ['פודקאסט', '#9a6fc0', 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6'],
     ['משחק', '#58a66b', 'M7 8h10a5 5 0 0 1 4.6 7l-.6 1.500a2.300 2.300 0 0 1-4 .4L15.500 15h-7L7 16.900a2.300 2.300 0 0 1-4-.4L2.400 15A5 5 0 0 1 7 8zM7 11v3M5.500 12.500h3M16 11.500h.01M18 13.500h.01'],
     ['סימולציה', '#e2a13a', 'M4 5h10v7H8l-3 3v-3H4zM16 9h4v8h-1v3l-3-3h-5v-2'],
@@ -926,11 +930,22 @@
     for (var i = 0; i < TILES.length; i++) h += '<div class="tile" style="--c:' + TILES[i][1] + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + TILES[i][2] + '"/></svg><b>' + TILES[i][0] + '</b></div>';
     $(id).innerHTML = h;
   });
+  // why each locked product is out of reach today (index = tile); wording follows the avatar where it addresses the player
+  function blocker(i) {
+    var f = chosen === 'woman';
+    return [null,
+      'הפקת אנימציה? תקציב של 15K ש"ח',
+      'זימון המשתתפים לאולפן פודקאסט בהרצליה',
+      'פיתוח משחק? יש לך מתכנת בצוות?',
+      f ? 'על מי את עובדת, איך בדיוק תעשי סימולציות?' : 'על מי אתה עובד, איך בדיוק תעשה סימולציות?',
+      'המעצבת הגרפית פנויה רק בעוד חודשיים'][i];
+  }
+  var tbub = document.createElement('div'); tbub.className = 'tbub'; $('tilesA').appendChild(tbub); var tbubTimer = 0;
   var tileTimers = [];
   function later(fn, ms) { tileTimers.push(setTimeout(fn, ms)); }
-  function lockTiles(id, liveFirst) { var ts = $(id).children; for (var i = 0; i < ts.length; i++) ts[i].className = i ? 'tile lock' : liveFirst ? 'tile live' : 'tile'; return ts; }
+  function lockTiles(id, liveFirst) { var ts = $(id).querySelectorAll('.tile'); for (var i = 0; i < ts.length; i++) ts[i].className = i ? 'tile lock' : liveFirst ? 'tile live' : 'tile'; return ts; }
   function sayIt() { var box = $('card1bbox'); if (box.classList.contains('said')) return; box.classList.add('said'); $('tilesA').children[0].className = 'tile'; later(function () { box.classList.add('ready'); }, 650); }
-  function playTiles() { tileTimers.forEach(clearTimeout); tileTimers = []; $('card1bbox').classList.remove('said', 'ready'); lockTiles('tilesA', true); later(sayIt, 2800); }
+  function playTiles() { tileTimers.forEach(clearTimeout); tileTimers = []; tbub.classList.remove('on'); $('card1bbox').classList.remove('said', 'ready'); lockTiles('tilesA', true); later(sayIt, 4200); }
   function openTiles() {
     tileTimers.forEach(clearTimeout); tileTimers = [];
     var ts = lockTiles('tilesB', false);
@@ -938,7 +953,13 @@
   }
   $('tilesA').addEventListener('click', function (ev) {
     var t = ev.target.closest ? ev.target.closest('.tile') : null; if (!t) return;
-    if (t === this.children[0]) sayIt(); else { t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); }
+    if (t === this.children[0]) { tbub.classList.remove('on'); sayIt(); return; }
+    t.classList.remove('no'); void t.offsetWidth; t.classList.add('no');
+    var i = Array.prototype.indexOf.call(this.children, t), W = this.offsetWidth, em = parseFloat(getComputedStyle(tbub).fontSize) || 14, half = 5.75 * em + 4;
+    tbub.textContent = blocker(i); tbub.style.left = Math.max(half, Math.min(W - half, t.offsetLeft + t.offsetWidth / 2)) + 'px'; tbub.style.top = (t.offsetTop + t.offsetHeight * 0.3) + 'px';
+    tbub.classList.remove('on'); void tbub.offsetWidth; tbub.classList.add('on');
+    clearTimeout(tbubTimer); tbubTimer = setTimeout(function () { tbub.classList.remove('on'); }, 2600);
+    if (!$('card1bbox').classList.contains('said')) { tileTimers.forEach(clearTimeout); tileTimers = []; later(sayIt, 3400); }   // give time to read before the character sighs
   });
   // Skill popup: step through the evolution sheet once and stay on the last frame.
   var evoTimer = 0;

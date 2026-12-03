@@ -199,10 +199,10 @@
   .pstage.go .pphone { animation: pbuzz .09s linear 26 alternate; }
   @keyframes pbuzz { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
   .pn { position: absolute; width: 50%; height: auto; opacity: 0; will-change: transform, opacity; }
-  .hero::before { content: ""; position: absolute; left: 50%; top: 50%; width: 11em; height: 11em; margin: -5.5em 0 0 -5.5em; background: url(ui-burst.webp) center / contain no-repeat; z-index: -1; animation: spin 14s linear infinite; }
+  /* skill popup: Claude evolving, 30 keyed frames in a 6x5 sheet, stepped from JS */
   @keyframes spin { to { transform: rotate(360deg); } }
-  .hero { position: relative; z-index: 0; width: 7.5em; height: 7.6em; margin: -4.4em auto .2em; background: url(claude.webp) 50% 12% / 6.9em auto no-repeat; animation: bob 1.3s ease-in-out infinite alternate; }
-  .hero svg { position: absolute; left: 3.05em; top: 4.55em; width: 1.35em; height: 1.35em; fill: #fff1df; opacity: .92; }
+  .hero { position: relative; z-index: 0; width: 12em; height: 12em; margin: -5.6em auto -1em; background: url(evo.webp) 0 0 / 600% 500% no-repeat; pointer-events: none; }
+
   @keyframes bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-.35em) rotate(3deg); } }
   .skill { display: inline-flex; align-items: center; gap: .45em; background: rgba(255, 255, 255, .45); border-radius: 2em; padding: .15em .9em .15em .2em; margin-bottom: .6em; font-weight: 800; font-size: 1.15em; }
   .skill i { width: 2.4em; height: 2.4em; background: url(ui-skill-1.webp) center / contain no-repeat; }
@@ -210,7 +210,7 @@
 
   #gada { position: absolute; right: .7em; top: 1.1em; width: 4.3em; height: auto; fill: currentColor; pointer-events: none; }
   #dbg { position: fixed; left: 8px; bottom: 8px; direction: ltr; font: 12px/1.4 ui-monospace, monospace; color: var(--ink); background: rgba(255, 255, 255, .75); padding: 6px 8px; border-radius: 6px; white-space: pre; }
-  @media (prefers-reduced-motion: reduce) { .hero, #halo i, .tip.on { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #halo i, .tip.on { animation: none; } }
 </style>
 </head>
 <body>
@@ -311,7 +311,7 @@
 
   <div class="cardw" id="card2" hidden>
     <div class="gcard">
-      <div class="hero"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="spark" d=""/></svg></div>
+      <div class="hero" id="evo"></div>
       <div class="ribbon">סקיל חדש</div>
       <div class="skill"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg></i>ניהול משימות</div>
       <p id="txSkill"></p>
@@ -674,7 +674,7 @@
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }
   var kitchenReady = false;
   function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; ['woman-pj.webp', 'man-pj.webp'].forEach(function (u) { var i2 = new Image(); i2.src = u; });
-    var lazy = document.querySelectorAll('img[data-src]'); for (var li = 0; li < lazy.length; li++) lazy[li].src = lazy[li].getAttribute('data-src'); $('hlogo').src = 'logo-s.webp'; }
+    var lazy = document.querySelectorAll('img[data-src]'); for (var li = 0; li < lazy.length; li++) lazy[li].src = lazy[li].getAttribute('data-src'); $('hlogo').src = 'logo-s.webp'; new Image().src = 'evo.webp'; }
   function screen(name) {
     $('splash').hidden = name !== 'welcome'; $('backdrop').hidden = name !== 'pick';
     $('kitchen').hidden = $('kitchenTop').hidden = name !== 'game';
@@ -718,8 +718,25 @@
     if (p === 'card1') { show('card1'); playNotes(); }
     if (p === 'play') { show(null); cs.mode = 'wait'; cs.t = -0.4; hero.lookHold = null; }
     if (p === 'solved') { hero.lookHold = 4; }
-    if (p === 'card2') show('card2');
+    if (p === 'card2') { show('card2'); playEvo(); }
     if (p === 'end') show('card3');
+  }
+  // Skill popup: step through the evolution sheet once and stay on the last frame.
+  var evoTimer = 0;
+  function evoFrame(i) { $('evo').style.backgroundPosition = (i % 6) * 20 + '% ' + Math.floor(i / 6) * 25 + '%'; }
+  function playEvo() {
+    clearInterval(evoTimer); clearTimeout(evoTimer);
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { evoFrame(29); return; }
+    evoFrame(0);
+    var t0 = 0, last = 0;
+    evoTimer = setTimeout(function () {
+      t0 = performance.now();
+      evoTimer = setInterval(function () {
+        var i = Math.min(29, Math.floor((performance.now() - t0) / 77));
+        if (i !== last) { last = i; evoFrame(i); }
+        if (i >= 29) clearInterval(evoTimer);
+      }, 30);
+    }, 450);
   }
   // Popup 1: each notification flies out of the phone to its place; the text and the button arrive after the last one.
   var noteAnims = [], noteTimer = 0;

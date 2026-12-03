@@ -260,6 +260,10 @@
   .tbub { position: absolute; z-index: 2; width: 11.5em; margin-left: -5.75em; padding: .45em .7em .5em; background: #fff; border: .16em solid var(--ink); border-radius: 1em; font-weight: 700; font-size: .92em; line-height: 1.25; color: var(--ink);
           box-shadow: 0 .2em 0 var(--shade); text-align: center; opacity: 0; transform: translateY(-100%) scale(.5); transform-origin: 50% 100%; transition: opacity .18s, transform .28s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
   .tbub.on { opacity: 1; transform: translateY(-100%) scale(1); }
+  .evowrap { position: relative; }
+  #tilesB { transition: opacity .45s; } #tilesB.dimmed { opacity: .32; }
+  #evo2 { position: absolute; left: 50%; top: 50%; width: 13.5em; height: 16.2em; margin: -8.9em 0 0 -6.75em; background: url(evo2.webp) 0 0 / 600% 500% no-repeat; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  #evo2.on { opacity: 1; }
   .say { display: inline-block; margin: 0 auto .6em; padding: .3em .95em .4em; background: #fff; border: .16em solid var(--ink); border-radius: 1.3em; font-weight: 800; font-size: 1.2em; color: var(--ink);
          box-shadow: 0 .2em 0 var(--shade); opacity: 0; transform: scale(.5); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
   .said .say { opacity: 1; transform: none; }
@@ -407,7 +411,7 @@
 
   <div class="cardw" id="card2b" hidden>
     <div class="gcard">
-      <div class="tiles" id="tilesB"></div>
+      <div class="evowrap"><div class="tiles" id="tilesB"></div><div id="evo2"></div></div>
       <div class="ribbon">סקיל חדש</div>
       <div class="skill"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.500-.5z"/></svg></i>יכולות הפקה אינסופיות</div>
       <p id="txSkill2"></p>
@@ -875,7 +879,7 @@
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }
   var kitchenReady = false;
   function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; ['woman-pj.webp', 'man-pj.webp', 'office.webp'].forEach(function (u) { var i2 = new Image(); i2.src = u; });
-    var lazy = document.querySelectorAll('img[data-src]'); for (var li = 0; li < lazy.length; li++) lazy[li].src = lazy[li].getAttribute('data-src'); $('hlogo').src = 'logo-s.webp'; new Image().src = 'evo.webp'; new Image().src = 'icons.webp'; new Image().src = 'lock.webp'; }
+    var lazy = document.querySelectorAll('img[data-src]'); for (var li = 0; li < lazy.length; li++) lazy[li].src = lazy[li].getAttribute('data-src'); $('hlogo').src = 'logo-s.webp'; new Image().src = 'evo.webp'; new Image().src = 'icons.webp'; new Image().src = 'lock.webp'; new Image().src = 'evo2.webp'; }
   function screen(name) {
     $('splash').hidden = name !== 'welcome'; $('backdrop').hidden = name !== 'pick';
     $('kitchenTop').hidden = name !== 'game'; $('kitchen').hidden = name !== 'game' || G.scene !== 1; $('office').hidden = name !== 'game' || G.scene !== 2;
@@ -968,16 +972,10 @@
   var tileTimers = [];
   function later(fn, ms) { tileTimers.push(setTimeout(fn, ms)); }
   function lockTiles(id, liveFirst) { var ts = $(id).querySelectorAll('.tile'); for (var i = 0; i < ts.length; i++) { ts[i].className = i ? 'tile lock' : liveFirst ? 'tile live' : 'tile'; ts[i].querySelector('.lk').style.backgroundPosition = '0 0'; } return ts; }
-  // The lock simply opens (the last frames of the strip, about a quarter of a second); the colour fades in, then the lock fades out. Nothing changes size.
-  var LOCK_SEQ = [8, 9, 10, 11, 12, 13];
+  // Unlocking is quiet: the closed lock becomes the open one, the colour fades in, the lock fades out. Nothing moves or changes size.
   function unlock(e) {
-    var lk = e.querySelector('.lk'), t0 = performance.now(), last = -1;
-    e.className = 'tile lock opening';
-    var iv = setInterval(function () {
-      var n = Math.min(LOCK_SEQ.length - 1, Math.floor((performance.now() - t0) / 45));
-      if (n !== last) { last = n; lk.style.backgroundPosition = (LOCK_SEQ[n] / 13 * 100) + '% 0'; if (n >= 3 && e.classList.contains('lock')) e.className = 'tile opening'; }
-      if (n >= LOCK_SEQ.length - 1) { clearInterval(iv); setTimeout(function () { if (e.classList.contains('opening')) e.className = 'tile'; }, 160); }
-    }, 16);
+    e.querySelector('.lk').style.backgroundPosition = '100% 0'; e.className = 'tile opening';
+    setTimeout(function () { if (e.classList.contains('opening')) e.className = 'tile'; }, 260);
   }
   function sayIt() { var box = $('card1bbox'); if (box.classList.contains('said')) return; clearTimeout(tbubTimer); tbub.classList.remove('on'); box.classList.add('said'); $('tilesA').children[0].className = 'tile'; later(function () { box.classList.add('ready'); }, 650); }
   function nudge() {   // nothing chosen yet: a small push toward the only open tile
@@ -990,8 +988,11 @@
   function playTiles() { tileTimers.forEach(clearTimeout); tileTimers = []; tbub.classList.remove('on'); $('card1bbox').classList.remove('said', 'ready'); lockTiles('tilesA', true); later(nudge, 3200); }
   function openTiles() {
     tileTimers.forEach(clearTimeout); tileTimers = [];
-    var ts = lockTiles('tilesB', false);
-    for (var i = 1; i < ts.length; i++) (function (e, n) { later(function () { unlock(e); }, 400 + (n - 1) * 170); })(ts[i], i);
+    var ts = lockTiles('tilesB', false), box = $('tilesB'), ev = $('evo2');
+    box.classList.remove('dimmed'); ev.classList.remove('on'); clearInterval(evoTimer); clearTimeout(evoTimer); evoFrame(0, 'evo2');
+    for (var i = 1; i < ts.length; i++) (function (e, n) { later(function () { unlock(e); }, 350 + (n - 1) * 120); })(ts[i], i);
+    // once they are all open, they step back and Claude grows in front of them
+    later(function () { box.classList.add('dimmed'); ev.classList.add('on'); playEvo('evo2', 200); }, 350 + 4 * 120 + 650);
   }
   $('tilesA').addEventListener('click', function (ev) {
     var t = ev.target.closest ? ev.target.closest('.tile') : null; if (!t) return;
@@ -1005,20 +1006,20 @@
   });
   // Skill popup: step through the evolution sheet once and stay on the last frame.
   var evoTimer = 0;
-  function evoFrame(i) { $('evo').style.backgroundPosition = (i % 6) * 20 + '% ' + Math.floor(i / 6) * 25 + '%'; }
-  function playEvo() {
+  function evoFrame(i, id) { $(id || 'evo').style.backgroundPosition = (i % 6) * 20 + '% ' + Math.floor(i / 6) * 25 + '%'; }
+  function playEvo(id, wait) {
     clearInterval(evoTimer); clearTimeout(evoTimer);
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { evoFrame(29); return; }
-    evoFrame(0);
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { evoFrame(29, id); return; }
+    evoFrame(0, id);
     var t0 = 0, last = 0;
     evoTimer = setTimeout(function () {
       t0 = performance.now();
       evoTimer = setInterval(function () {
         var i = Math.min(29, Math.floor((performance.now() - t0) / 77));
-        if (i !== last) { last = i; evoFrame(i); }
+        if (i !== last) { last = i; evoFrame(i, id); }
         if (i >= 29) clearInterval(evoTimer);
       }, 30);
-    }, 450);
+    }, wait == null ? 450 : wait);
   }
   // Popup 1: each notification flies out of the phone to its place; the text and the button arrive after the last one.
   var noteAnims = [], noteTimer = 0;

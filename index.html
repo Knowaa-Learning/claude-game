@@ -244,13 +244,13 @@
   .gcard p.story2 { color: var(--ink); font-weight: 500; margin: 0 .4em .6em; }
   .tiles { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: .9em .3em; margin: .7em .2em .8em; direction: rtl; }
   .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: .15em; color: var(--ink); }
-  .tile .ico { width: 5.4em; height: 5.4em; background: url(icons.webp) 0 0 / 600% 100% no-repeat; transition: filter .25s, opacity .25s; }
+  .tile .ico { width: 5.4em; height: 5.4em; background: url(icons.webp) 0 0 / 600% 100% no-repeat; transition: filter .3s, opacity .3s; }
   .tile b { font-size: .82em; font-weight: 800; line-height: 1.1; text-align: center; }
   .tile.lock .ico { filter: grayscale(1); opacity: .7; }
   .tile.lock b { opacity: .55; }
   /* the padlock: 14 frames in one strip; frame 0 is the closed lock, the rest is it shaking open */
-  .tile .lk { position: absolute; right: .1em; top: -.9em; width: 3em; height: 3em; background: url(lock.webp) 0 0 / 1400% 100% no-repeat; opacity: 0; transform: scale(.4); transition: opacity .18s, transform .18s; pointer-events: none; }
-  .tile.lock .lk, .tile.opening .lk { opacity: 1; transform: none; }
+  .tile .lk { position: absolute; right: .1em; top: -.9em; width: 3em; height: 3em; background: url(lock.webp) 0 0 / 1400% 100% no-repeat; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .tile.lock .lk, .tile.opening .lk { opacity: 1; }
   .tile.live { cursor: pointer; animation: tpulse .7s ease-in-out infinite alternate; }
   @keyframes tpulse { from { transform: scale(1); } to { transform: scale(1.06); } }
   .tile.pop { animation: pop .3s ease-out; }
@@ -968,14 +968,15 @@
   var tileTimers = [];
   function later(fn, ms) { tileTimers.push(setTimeout(fn, ms)); }
   function lockTiles(id, liveFirst) { var ts = $(id).querySelectorAll('.tile'); for (var i = 0; i < ts.length; i++) { ts[i].className = i ? 'tile lock' : liveFirst ? 'tile live' : 'tile'; ts[i].querySelector('.lk').style.backgroundPosition = '0 0'; } return ts; }
-  // The lock shakes open (14 frames, about 0.4s); the colour comes back as the shackle pops, then the lock is gone.
+  // The lock simply opens (the last frames of the strip, about a quarter of a second); the colour fades in, then the lock fades out. Nothing changes size.
+  var LOCK_SEQ = [8, 9, 10, 11, 12, 13];
   function unlock(e) {
     var lk = e.querySelector('.lk'), t0 = performance.now(), last = -1;
     e.className = 'tile lock opening';
     var iv = setInterval(function () {
-      var f = Math.min(13, Math.floor((performance.now() - t0) / 30));
-      if (f !== last) { last = f; lk.style.backgroundPosition = (f / 13 * 100) + '% 0'; if (f >= 10 && e.classList.contains('lock')) e.className = 'tile opening pop'; }
-      if (f >= 13) { clearInterval(iv); setTimeout(function () { if (e.classList.contains('opening')) e.className = 'tile'; }, 140); }
+      var n = Math.min(LOCK_SEQ.length - 1, Math.floor((performance.now() - t0) / 45));
+      if (n !== last) { last = n; lk.style.backgroundPosition = (LOCK_SEQ[n] / 13 * 100) + '% 0'; if (n >= 3 && e.classList.contains('lock')) e.className = 'tile opening'; }
+      if (n >= LOCK_SEQ.length - 1) { clearInterval(iv); setTimeout(function () { if (e.classList.contains('opening')) e.className = 'tile'; }, 160); }
     }, 16);
   }
   function sayIt() { var box = $('card1bbox'); if (box.classList.contains('said')) return; clearTimeout(tbubTimer); tbub.classList.remove('on'); box.classList.add('said'); $('tilesA').children[0].className = 'tile'; later(function () { box.classList.add('ready'); }, 650); }
@@ -990,7 +991,7 @@
   function openTiles() {
     tileTimers.forEach(clearTimeout); tileTimers = [];
     var ts = lockTiles('tilesB', false);
-    for (var i = 1; i < ts.length; i++) (function (e, n) { later(function () { unlock(e); }, 400 + (n - 1) * 150); })(ts[i], i);
+    for (var i = 1; i < ts.length; i++) (function (e, n) { later(function () { unlock(e); }, 400 + (n - 1) * 170); })(ts[i], i);
   }
   $('tilesA').addEventListener('click', function (ev) {
     var t = ev.target.closest ? ev.target.closest('.tile') : null; if (!t) return;

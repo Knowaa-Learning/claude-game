@@ -162,10 +162,10 @@
   #goPlay { --art: url(btn-work.webp); --ar: 4.29; height: 3.3em; } #goRandom { --art: url(btn-random.webp); --ar: 4.1; height: 2.7em; }
   .row { display: flex; justify-content: center; align-items: center; gap: .6em; flex-wrap: wrap; }
 
-  #clock { position: absolute; left: 50%; top: .95em; margin-left: -3.6em; width: 7.2em; aspect-ratio: 492 / 199; font-size: 1.9em; background: url(ui-clock.webp) center / 100% 100% no-repeat; direction: ltr;
-           opacity: 0; transform: scale(.4); transition: opacity .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
-  #clock.show { opacity: 1; transform: none; }
-  #hlogo { transition: opacity .2s; } body.clocking #hlogo { opacity: 0; }
+  /* the clock sits under the title; it pops in, and leaves by shrinking away */
+  #clock { position: absolute; left: 50%; top: 3.4em; margin-left: -3.6em; width: 7.2em; aspect-ratio: 492 / 199; font-size: 1.75em; background: url(ui-clock.webp) center / 100% 100% no-repeat; direction: ltr;
+           opacity: 0; transform: scale(0); transition: transform .34s cubic-bezier(.6, -.4, .75, .2), opacity .01s linear .34s; pointer-events: none; }
+  #clock.show { opacity: 1; transform: none; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .01s; }
   #clock svg { display: none; }
   #clockT { position: absolute; left: 30%; right: 5%; top: 40%; bottom: 10%; display: flex; align-items: center; justify-content: center; gap: .07em; font-size: .92em; }
   .dg { display: block; flex: none; height: 1em; background: url(ui-digits.webp) no-repeat; background-size: auto 100%; }
@@ -660,7 +660,7 @@
     for (var i = 0; i < t.length; i++) { var g = GLYPH[t[i] === ':' ? 10 : +t[i]]; html += '<i class="dg" style="width:' + (g[1] / 95).toFixed(3) + 'em;background-position:' + (-g[0] / 95).toFixed(3) + 'em 0"></i>'; }
     clockT.innerHTML = html;
   }
-  function clockShow(on) { $('clock').classList.toggle('show', on); document.body.classList.toggle('clocking', on); }
+  function clockShow(on) { $('clock').classList.toggle('show', on); }
   function fmt(m) { var h = Math.floor(m / 60), mm = Math.round(m % 60); return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
   function show(id) { ['card1', 'card2', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }

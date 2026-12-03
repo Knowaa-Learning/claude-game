@@ -628,7 +628,7 @@
   ];
   var SCENES = {
     1: { spots: SPOTS,  target: PHONE, diveDy: -40, hero: SPOT_PLAY,         wear: 'pj',   from: 420, to: 450, tipAt: [236, 520] },
-    2: { spots: SPOTS2, target: MON,   diveDy: 0,   hero: [295, 1250, 0.43], wear: 'work', from: 450, to: 540, tipAt: [150, 615] }
+    2: { spots: SPOTS2, target: MON,   diveDy: 0,   hero: [295, 1250, 0.43], wear: 'work', from: 450, to: 565, tipAt: [150, 615] }
   };
   var SC = SCENES[1], SP = SPOTS, TG = PHONE;
   var cs = { ox: 0, oy: 0, mode: 'off', t: 0, spot: null, last: -1, k: 0.22, blinkAt: 0.7, px: 0, py: 0, vx: 0, vy: 0, th: 0, om: 0, tx: 0, ty: 0, ground: 0, fall: 0, fx: 0, fy: 0, fk: 0, walls: false };
@@ -776,14 +776,14 @@
   }
   function setPhase(p) {
     G.phase = p; G.t = 0; G.idle = 0; G.cs = 0;
-    if (p !== 'start' && p !== 'roll') clockShow(false);
+    if (p !== 'start' && p !== 'roll' && p !== 'slide') clockShow(false);
     screen(p === 'welcome' ? 'welcome' : p === 'pick' ? 'pick' : 'game');
     var two = G.scene === 2;
     stage.classList.toggle('ringing', p === 'ring' && !two);
     $('office').classList.toggle('calling', p === 'ring' && two);
     $('monGlow').className = two && (p === 'solved' || p === 'card2' || p === 'end') ? 'solved' : '';
     $('monHit').style.pointerEvents = p === 'ring' && two ? 'auto' : 'none';
-    pscreen.className = p === 'ring' ? 'ring' : (p === 'solved' || p === 'card2' || p === 'end' || p === 'roll') ? 'solved' : '';
+    pscreen.className = p === 'ring' ? 'ring' : (p === 'solved' || p === 'card2' || p === 'end' || p === 'roll' || p === 'slide') ? 'solved' : '';
     badge.className = (p === 'ring' || p === 'card1' || p === 'play') ? 'pop' : '';
     $('phoneHit').style.pointerEvents = p === 'ring' && !two ? 'auto' : 'none';
     halo.style.opacity = p === 'play' ? .45 : 0;
@@ -800,6 +800,13 @@
       hero.wear(SC.wear); G.clock = SC.from; G.clockTo = SC.to; setClock(fmt(SC.from)); hero.lookHold = null;
       for (k in people) { if (k === chosen) people[k].put(SC.hero[0], SC.hero[1], SC.hero[2], 1); else people[k].put(0, 0, 0.3, 0); }
       cs.mode = 'off';
+    }
+    if (p === 'slide') {   // kitchen -> office: both pictures are up while one slides out and the other slides in
+      var sr = stage.getBoundingClientRect(), half = window.innerWidth / (sr.width / 1024) / 2;
+      G.slideL = 2 * half + 500; G.slideSwap = (half + 60) / G.slideL; G.slid = false;
+      $('office').hidden = false; $('kitchen').style.willChange = $('office').style.willChange = 'transform';
+      $('office').style.transform = 'translateX(' + G.slideL + 'px)';
+      G.clock = 450; G.clockTo = 565; setClock(fmt(450)); hero.lookHold = null; cs.mode = 'off';
     }
     if (p === 'ring') { G.count = 1; G.nextCount = 0.25; badge.textContent = '1'; hero.lookHold = 5; }
     if (p === 'card1') { if (two) { show('card1b'); playTiles(); } else { show('card1'); playNotes(); } }
@@ -887,7 +894,7 @@
   $('go1').addEventListener('click', function () { setPhase('play'); });
   $('go2').addEventListener('click', function () {
     show(null); document.querySelector('.slot[data-n="1"]').className = 'slot on';
-    setTimeout(function () { wipe(function () { setScene(2); setPhase('start'); }); }, 800);   // on to the office; the clock opens the next scene
+    setTimeout(function () { setPhase('slide'); }, 700);   // on to the office: the clock runs while the kitchen slides out and the office slides in
   });
   $('go3').addEventListener('click', function () { wipe(function () { setPhase('welcome'); }); });
   $('view').addEventListener('pointerdown', function () { if (G.phase === 'intro' || G.phase === 'play' || G.phase === 'ring') hero.hop(); });
@@ -912,6 +919,19 @@
       if (G.t > 0.75) { G.clock = Math.min(G.clockTo, G.clock + dt * (SC.to - SC.from) / 0.8); setClock(fmt(G.clock)); }
       if (G.t > 2.2 && G.cs === 1) { clockShow(false); G.cs = 2; }
       if (G.t > 2.55) setPhase('intro');
+    }
+    if (G.phase === 'slide') {
+      if (G.cs === 0) { clockShow(true); G.cs = 1; }
+      if (G.t > 0.45) { G.clock = Math.min(G.clockTo, G.clock + dt * 115 / 1.55); setClock(fmt(G.clock)); }
+      var u = ease(Math.max(0, Math.min(1, (G.t - 0.7) / 1.2))), L = G.slideL, k1 = SCENES[1].hero, k2 = SCENES[2].hero;
+      $('kitchen').style.transform = 'translateX(' + (-L * u) + 'px)'; $('office').style.transform = 'translateX(' + (L * (1 - u)) + 'px)';
+      if (!G.slid && u >= G.slideSwap) { G.slid = true; hero.wear('work'); }   // the outfit changes while the character is off screen
+      if (G.slid) hero.put(k2[0] + L * (1 - u), k2[1], k2[2], 1); else hero.put(k1[0] - L * u, k1[1], k1[2], 1);
+      if (G.t > 2.5 && G.cs === 1) { clockShow(false); G.cs = 2; }
+      if (G.t > 2.85) {
+        $('kitchen').style.transform = $('office').style.transform = ''; $('kitchen').style.willChange = $('office').style.willChange = '';
+        setScene(2); hero.put(k2[0], k2[1], k2[2], 1); setPhase('intro');
+      }
     }
     if (G.phase === 'intro' && G.t > 1.0) setPhase('ring');
     if (G.phase === 'ring' && G.count < 10 && G.t > G.nextCount) { G.count++; G.nextCount = G.t + Math.max(0.09, 0.3 - G.count * 0.02); badge.textContent = G.count; badge.className = ''; void badge.offsetWidth; badge.className = 'pop'; }

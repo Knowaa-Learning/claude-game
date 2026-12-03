@@ -94,6 +94,26 @@
             background: rgba(232, 112, 58, .12); animation: halo 1.2s ease-in-out infinite alternate; }
   @keyframes halo { from { transform: scale(.9) rotate(0deg); } to { transform: scale(1.08) rotate(25deg); } }
 
+  /* scene 2: the office. The monitor's screen is a live layer over the picture. */
+  #office { left: 0; top: 0; width: 1024px; height: 1536px; background: url(office.webp) 0 0 / 1024px 1536px no-repeat; }
+  #office > * { position: absolute; }
+  #monGlow { left: 711px; top: 752px; width: 229px; height: 151px; clip-path: polygon(7px 0, 229px 10px, 223px 151px, 0 139px); }
+  #office.calling #monGlow { animation: mring .5s ease-in-out infinite alternate; }
+  @keyframes mring { from { background: rgba(255, 182, 84, 0); } to { background: rgba(255, 182, 84, .9); } }
+  #monGlow.solved { background: #fff6e6; }
+  #monIcon { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--alert); color: #fff; font: 800 56px/76px var(--font); text-align: center; opacity: 0; transform: skewY(2.5deg); }
+  #office.calling #monIcon { opacity: 1; animation: pop .5s ease-out infinite alternate; }
+  #monTiles { position: absolute; left: 30px; top: 22px; width: 172px; height: 110px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; transform: skewY(2.5deg); }
+  #monTiles i { border-radius: 10px; background: var(--c); opacity: 0; transform: scale(.3); transition: opacity .25s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+  #monGlow.solved #monTiles i { opacity: 1; transform: none; }
+  #monTiles i:nth-child(2) { transition-delay: .08s; } #monTiles i:nth-child(3) { transition-delay: .16s; } #monTiles i:nth-child(4) { transition-delay: .24s; } #monTiles i:nth-child(5) { transition-delay: .32s; } #monTiles i:nth-child(6) { transition-delay: .4s; }
+  .ml { left: 826px; top: 827px; width: 0; height: 0; opacity: 0; pointer-events: none; }
+  .ml i { position: absolute; left: -190px; top: -190px; width: 380px; height: 380px; box-sizing: border-box; border-radius: 50%; border: 9px solid transparent; }
+  .ml.l i { border-left-color: var(--accent); } .ml.r i { border-right-color: var(--accent); }
+  #office.calling .ml { animation: rl 1.1s ease-out infinite; }
+  #office.calling .ml.d2 { animation-delay: .45s; }
+  #monHit { left: 690px; top: 715px; width: 285px; height: 250px; cursor: pointer; }
+
   /* small hint bubbles that appear only after a few idle seconds */
   .tip { padding: 12px 26px 14px; background: var(--card); border: 5px solid var(--ink); border-radius: 36px; font: 800 40px/1.2 var(--font); color: var(--ink); white-space: nowrap; direction: rtl;
          box-shadow: 0 8px 0 var(--shade); opacity: 0; transform: scale(.5); transition: opacity .22s, transform .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
@@ -156,7 +176,7 @@
          background: var(--art) center / 100% 100% no-repeat; color: transparent; font-size: 1em; white-space: nowrap; transition: transform .08s; }
   .btn:active { transform: scale(.95); }
   .btn:focus-visible { outline: .14em solid var(--ink); outline-offset: .1em; border-radius: 2em; }
-  #go1 { --art: url(btn-go.webp); --ar: 4.1; } #go2 { --art: url(btn-next.webp); --ar: 4.07; } #go3 { --art: url(btn-again.webp); --ar: 4.18; }
+  #go1, #go1b { --art: url(btn-go.webp); --ar: 4.1; } #go2, #go2b { --art: url(btn-next.webp); --ar: 4.07; } #go3 { --art: url(btn-again.webp); --ar: 4.18; }
   #goPlay { --art: url(btn-work.webp); --ar: 4.29; height: 3.3em; } #goRandom { --art: url(btn-random.webp); --ar: 4.1; height: 2.7em; }
   .row { display: flex; justify-content: center; align-items: center; gap: .6em; flex-wrap: wrap; }
 
@@ -199,6 +219,23 @@
   .pstage.go .pphone { animation: pbuzz .09s linear 26 alternate; }
   @keyframes pbuzz { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
   .pn { position: absolute; width: 50%; height: auto; opacity: 0; will-change: transform, opacity; }
+  /* scene 2 popups: the product tiles (placeholders until the painted ones arrive) */
+  .gcard p.story2 { color: var(--ink); font-weight: 500; margin: 0 .4em .6em; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55em; margin: .2em .3em .7em; direction: rtl; }
+  .tile { position: relative; aspect-ratio: 1 / 1.02; border-radius: 1em; background: var(--c); box-shadow: inset 0 -.28em 0 rgba(0, 0, 0, .14), 0 .2em 0 rgba(74, 44, 23, .18);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25em; padding: .3em; color: #fff; transition: filter .3s, opacity .3s; }
+  .tile svg { width: 2.5em; height: 2.5em; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tile b { font-size: .8em; font-weight: 800; line-height: 1.1; text-align: center; text-shadow: 0 .08em 0 rgba(0, 0, 0, .18); }
+  .tile.lock { filter: grayscale(1); opacity: .5; }
+  .tile.lock::after { content: ""; position: absolute; left: -.35em; top: -.35em; width: 1.6em; height: 1.6em; background: url(ui-lock.webp) center / contain no-repeat; }
+  .tile.live { cursor: pointer; animation: tpulse .7s ease-in-out infinite alternate; }
+  @keyframes tpulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .tile.pop { animation: pop .3s ease-out; }
+  .tile.no { animation: tno .3s linear; }
+  @keyframes tno { 25% { transform: translateX(-.25em); } 75% { transform: translateX(.25em); } }
+  .say { display: inline-block; margin: 0 auto .6em; padding: .3em .95em .4em; background: #fff; border: .16em solid var(--ink); border-radius: 1.3em; font-weight: 800; font-size: 1.2em; color: var(--ink);
+         box-shadow: 0 .2em 0 var(--shade); opacity: 0; transform: scale(.5); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+  .said .say { opacity: 1; transform: none; }
   /* skill popup: Claude evolving, 30 keyed frames in a 6x5 sheet, stepped from JS */
   @keyframes spin { to { transform: rotate(360deg); } }
   .hero { position: relative; z-index: 0; width: 12em; height: 12em; margin: -5.6em auto -1em; background: url(evo.webp) 0 0 / 600% 500% no-repeat; pointer-events: none; }
@@ -206,6 +243,7 @@
   @keyframes bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-.35em) rotate(3deg); } }
   .skill { display: inline-flex; align-items: center; gap: .45em; background: rgba(255, 255, 255, .45); border-radius: 2em; padding: .15em .9em .15em .2em; margin-bottom: .6em; font-weight: 800; font-size: 1.15em; }
   .skill i { width: 2.4em; height: 2.4em; background: url(ui-skill-1.webp) center / contain no-repeat; }
+  #card2b .skill i { background-image: url(ui-skill-2.webp); } #card2b .skill svg { display: none; }
   .skill svg { display: none; width: 1.05em; height: 1.05em; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
   #gada { position: absolute; right: .7em; top: 1.1em; width: 4.3em; height: auto; fill: currentColor; pointer-events: none; }
@@ -230,6 +268,11 @@
   <div class="rl l d2"><i></i></div><div class="rl r d2"><i></i></div>
   <div class="rl l d3"><i></i></div><div class="rl r d3"><i></i></div>
   <div id="badge">1</div>
+  </div>
+  <div id="office" hidden>
+    <div id="monGlow"><div id="monTiles"><i style="--c:#e8703a"></i><i style="--c:#6f8fb8"></i><i style="--c:#9a6fc0"></i><i style="--c:#58a66b"></i><i style="--c:#e2a13a"></i><i style="--c:#d9607a"></i></div><div id="monIcon">!</div></div>
+    <div class="ml l"><i></i></div><div class="ml r"><i></i></div><div class="ml l d2"><i></i></div><div class="ml r d2"><i></i></div>
+  </div>
   <div id="slot">
     <div id="crit">
       <div id="critIn">
@@ -242,11 +285,11 @@
       </div>
     </div>
   </div>
-  </div>
   <div id="chars"></div>
   <div id="kitchenTop" hidden>
   <div id="halo"><i></i></div>
   <div id="phoneHit" role="button" aria-label="הטלפון מצלצל"></div>
+  <div id="monHit" role="button" aria-label="המחשב"></div>
   <div class="tip tr" id="tipPhone"></div>
   <div class="tip" id="tipCrit"></div>
   </div>
@@ -320,11 +363,30 @@
     </div>
   </div>
 
+  <div class="cardw" id="card1b" hidden>
+    <div class="gcard big" id="card1bbox">
+      <p class="story2" id="txStory2"></p>
+      <div class="tiles" id="tilesA"></div>
+      <div><span class="say">שוב סטוריפיין?</span></div>
+      <div class="after"><p class="do" id="txDo2"></p><button type="button" class="btn" id="go1b">קדימה</button></div>
+    </div>
+  </div>
+
+  <div class="cardw" id="card2b" hidden>
+    <div class="gcard">
+      <div class="tiles" id="tilesB"></div>
+      <div class="ribbon">סקיל חדש</div>
+      <div class="skill"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.500-.5z"/></svg></i>יכולות הפקה אינסופיות</div>
+      <p id="txSkill2"></p>
+      <button type="button" class="btn" id="go2b">ממשיכים</button>
+    </div>
+  </div>
+
   <div class="cardw" id="card3" hidden>
     <div class="gcard">
-      <div><span class="eyebrow">09:00</span></div>
-      <h2>כאן נגמר המקטע הראשון</h2>
-      <p>הסצנה הבאה, "תהיי יצירתית. עכשיו.", עדיין בפיתוח.</p>
+      <div><span class="eyebrow">10:30</span></div>
+      <h2>כאן נגמר המקטע השני</h2>
+      <p>הסצנה הבאה, "הכל חשוב!", עדיין בפיתוח.</p>
       <button type="button" class="btn" id="go3">שוב מההתחלה</button>
     </div>
   </div>
@@ -496,9 +558,11 @@
 
   // Wording that addresses the player follows the avatar they chose.
   var TEXT = {
-    woman: { tapPhone: 'לחצי על הטלפון', catchMe: 'תפסי אותי!', drop: 'לכאן!', todo: 'תפסי את Claude וגררי אותו אל הטלפון.',
+    woman: { tap2: 'לחצי על המחשב', todo2: 'תפסי את Claude וגררי אותו אל המסך.', story2: 'קיבלת משימה: לפתח תכנית הכשרה למנהלים. החברה סומכת עלייך.',
+             tapPhone: 'לחצי על הטלפון', catchMe: 'תפסי אותי!', drop: 'לכאן!', todo: 'תפסי את Claude וגררי אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקשי.' },
-    man:   { tapPhone: 'לחץ על הטלפון', catchMe: 'תפוס אותי!', drop: 'לכאן!', todo: 'תפוס את Claude וגרור אותו אל הטלפון.',
+    man:   { tap2: 'לחץ על המחשב', todo2: 'תפוס את Claude וגרור אותו אל המסך.', story2: 'קיבלת משימה: לפתח תכנית הכשרה למנהלים. החברה סומכת עליך.',
+             tapPhone: 'לחץ על הטלפון', catchMe: 'תפוס אותי!', drop: 'לכאן!', todo: 'תפוס את Claude וגרור אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקש.' }
   };
   var T = TEXT.woman;
@@ -508,6 +572,7 @@
   function choose(name, quiet) {
     chosen = name; hero = people[name]; T = TEXT[name];
     $('txDo').textContent = T.todo; $('txSkill').textContent = T.skill; $('tipCrit').textContent = T.catchMe;
+    $('txDo2').textContent = T.todo2; $('txStory2').textContent = T.story2; $('txSkill2').textContent = 'לא כל צורך חייב להפוך לעוד לומדה. עם Claude אפשר לפתוח מגוון תוצרים, קונספטים ופתרונות למידה.';
     marks();
     var ask = $('askT'), title = name === 'woman' ? 'אני מפתחת למידה' : 'אני מפתח למידה';
     ask.classList.toggle('m', name === 'man');
@@ -554,6 +619,18 @@
     // island: he leans out sideways, lying level, so the legs stay behind it
     { name: 'island', clip: [[300,880],[618,880],[618,1090],[300,1090]], show: [590, 985, -90], hide: [735, 985, -90], k: 0.16, tip: [352, 836, 'tr'], box: [300, 870, 625, 1100] }
   ];
+  // scene 2 (office): above the monitor, leaning out of its left side, and up from behind the chair
+  var MON = [826, 827];
+  var SPOTS2 = [
+    { name: 'monTop',  clip: [[690,400],[970,400],[970,768],[955,768],[954,758],[947,752],[720,741],[712,742],[707,748],[705,768],[690,768]], show: [830, 748, 0], hide: [830, 915, 0], k: 0.2, tip: [528, 620, 'tr'], box: [690, 480, 970, 770] },
+    { name: 'monLeft', clip: [[540,690],[708,690],[708,760],[706,800],[540,800]], show: [680, 762, -90], hide: [830, 762, -90], k: 0.15, tip: [442, 613, 'tr'], box: [540, 690, 708, 800] },
+    { name: 'chair',   clip: [[560,700],[805,700],[805,1040],[776,1040],[771,1014],[758,989],[737,973],[713,965],[612,965],[602,969],[592,977],[588,994],[590,1040],[560,1040]], show: [680, 968, 0], hide: [680, 1140, 0], k: 0.2, tip: [378, 840, 'tr'], box: [560, 700, 805, 1040] }
+  ];
+  var SCENES = {
+    1: { spots: SPOTS,  target: PHONE, diveDy: -40, hero: SPOT_PLAY,         wear: 'pj',   from: 420, to: 450, tipAt: [236, 520] },
+    2: { spots: SPOTS2, target: MON,   diveDy: 0,   hero: [295, 1250, 0.43], wear: 'work', from: 450, to: 540, tipAt: [150, 615] }
+  };
+  var SC = SCENES[1], SP = SPOTS, TG = PHONE;
   var cs = { ox: 0, oy: 0, mode: 'off', t: 0, spot: null, last: -1, k: 0.22, blinkAt: 0.7, px: 0, py: 0, vx: 0, vy: 0, th: 0, om: 0, tx: 0, ty: 0, ground: 0, fall: 0, fx: 0, fy: 0, fk: 0, walls: false };
   var forced = /spot=(\w+)/.exec(qs), holdPeek = /peek/.test(qs), holdHeld = /held=(-?[\d.]+)/.exec(qs);
   function anchor(a) { critIn.style.transform = 'translate(' + (-a[0] * Q) + 'px,' + (-a[1] * Q) + 'px)'; }
@@ -564,10 +641,10 @@
     cEl.cLegL.style.transform = 'rotate(' + lL + 'deg)'; cEl.cLegR.style.transform = 'rotate(' + lR + 'deg)';
   }
   function nextSpot() {
-    var i, n = SPOTS.length;
-    if (forced) { for (i = 0; i < SPOTS.length; i++) if (SPOTS[i].name === forced[1]) break; if (i === SPOTS.length) i = 0; }
+    var i, n = SP.length;
+    if (forced) { for (i = 0; i < SP.length; i++) if (SP[i].name === forced[1]) break; if (i === SP.length) i = 0; }
     else { do { i = Math.floor(Math.random() * n); } while (i === cs.last); }
-    cs.last = i; cs.spot = SPOTS[i]; cs.k = cs.spot.k;
+    cs.last = i; cs.spot = SP[i]; cs.k = cs.spot.k;
     var B = cs.spot.box, at = cut(slot, cs.spot.clip, null, 1, B); cs.ox = at[0]; cs.oy = at[1];
     slot.appendChild(crit);
     anchor(EYES); face('idle'); place(cs.spot.hide[0], cs.spot.hide[1], cs.spot.hide[2], cs.spot.k); crit.style.opacity = 1; cs.mode = 'in'; cs.t = 0;
@@ -585,7 +662,7 @@
   function letGo() {
     if (cs.mode !== 'held') return;
     G.idle = 0;
-    var dx = cs.px - PHONE[0], dy = (cs.py + 70) - PHONE[1];
+    var dx = cs.px - TG[0], dy = (cs.py + 70) - TG[1];
     if (Math.sqrt(dx * dx + dy * dy) < G.reach) { cs.mode = 'dive'; cs.t = 0; cs.fx = cs.px; cs.fy = cs.py; cs.fk = cs.k; halo.style.opacity = 0; return; }
     G.fails++; G.reach = Math.min(300, G.reach + 45);
     cs.mode = 'fall'; cs.t = 0; cs.fall = 0; cs.ground = Math.min(1150, Math.max(cs.py + 60, 930)); halo.style.opacity = .45;
@@ -652,7 +729,7 @@
     if (cs.mode === 'dive') {
       // he is pulled into the phone: spins, shrinks, disappears into the screen
       var d = ease(Math.min(1, cs.t / 0.45));
-      place(cs.fx + (PHONE[0] - cs.fx) * d, cs.fy + (PHONE[1] - 40 - cs.fy) * d, cs.th * 57.3 * (1 - d) + 540 * d * d, cs.fk * (1 - 0.94 * d));
+      place(cs.fx + (TG[0] - cs.fx) * d, cs.fy + (TG[1] + SC.diveDy - cs.fy) * d, cs.th * 57.3 * (1 - d) + 540 * d * d, cs.fk * (1 - 0.94 * d));
       limbs(60, -60, 30, -30);
       if (cs.t >= 0.45) { cs.mode = 'off'; crit.style.opacity = 0; solved(); }
     }
@@ -660,7 +737,7 @@
 
   // ---- flow: welcome -> pick -> (start) -> intro -> ring -> card1 -> play -> solved -> card2 -> roll -> end ----
   var halo = $('halo'), pscreen = $('pscreen'), badge = $('badge'), clockT = $('clockT');
-  var G = { phase: 'boot', t: 0, idle: 0, fails: 0, reach: 150, count: 0, nextCount: 0, clock: 450, clockTo: 450 };
+  var G = { scene: 1, phase: 'boot', t: 0, idle: 0, fails: 0, reach: 150, count: 0, nextCount: 0, clock: 450, clockTo: 450 };
   // the clock is built from painted digits: [x, width] of each glyph in ui-digits.webp (strip is 95px tall), then ':' last
   var GLYPH = [[0,82],[133,50],[251,71],[372,70],[490,79],[621,70],[744,74],[868,70],[989,77],[1116,75],[1237,32]], shownTime = '';
   function setClock(t) {
@@ -671,14 +748,14 @@
   }
   function clockShow(on) { $('clock').classList.toggle('show', on); }
   function fmt(m) { var h = Math.floor(m / 60), mm = Math.round(m % 60); return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
-  function show(id) { ['card1', 'card2', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
+  function show(id) { ['card1', 'card2', 'card1b', 'card2b', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }
   var kitchenReady = false;
-  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; ['woman-pj.webp', 'man-pj.webp'].forEach(function (u) { var i2 = new Image(); i2.src = u; });
+  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; ['woman-pj.webp', 'man-pj.webp', 'office.webp'].forEach(function (u) { var i2 = new Image(); i2.src = u; });
     var lazy = document.querySelectorAll('img[data-src]'); for (var li = 0; li < lazy.length; li++) lazy[li].src = lazy[li].getAttribute('data-src'); $('hlogo').src = 'logo-s.webp'; new Image().src = 'evo.webp'; }
   function screen(name) {
     $('splash').hidden = name !== 'welcome'; $('backdrop').hidden = name !== 'pick';
-    $('kitchen').hidden = $('kitchenTop').hidden = name !== 'game';
+    $('kitchenTop').hidden = name !== 'game'; $('kitchen').hidden = name !== 'game' || G.scene !== 1; $('office').hidden = name !== 'game' || G.scene !== 2;
     $('scPick').hidden = name !== 'pick'; $('scGame').hidden = name !== 'game';
     var gd = $('gada'); if (name === 'welcome') gd.setAttribute('hidden', ''); else gd.removeAttribute('hidden');
     gd.style.top = name === 'pick' ? '-.6em' : '';
@@ -692,36 +769,73 @@
     if (wiping) return; wiping = true; wipeEl.classList.add('on');
     setTimeout(function () { fn(); setTimeout(function () { wipeEl.classList.remove('on'); wiping = false; }, 90); }, 260);   // swap only once the cover is fully opaque
   }
+  function setScene(n) {
+    G.scene = n; SC = SCENES[n]; SP = SC.spots; TG = SC.target; cs.last = -1; cs.spot = null; G.fails = 0; G.reach = 150;
+    halo.style.left = TG[0] + 'px'; halo.style.top = TG[1] + 'px';
+    tipPhone.style.right = SC.tipAt[0] + 'px'; tipPhone.style.top = SC.tipAt[1] + 'px';
+  }
   function setPhase(p) {
     G.phase = p; G.t = 0; G.idle = 0; G.cs = 0;
     if (p !== 'start' && p !== 'roll') clockShow(false);
     screen(p === 'welcome' ? 'welcome' : p === 'pick' ? 'pick' : 'game');
-    stage.classList.toggle('ringing', p === 'ring');
+    var two = G.scene === 2;
+    stage.classList.toggle('ringing', p === 'ring' && !two);
+    $('office').classList.toggle('calling', p === 'ring' && two);
+    $('monGlow').className = two && (p === 'solved' || p === 'card2' || p === 'end') ? 'solved' : '';
+    $('monHit').style.pointerEvents = p === 'ring' && two ? 'auto' : 'none';
     pscreen.className = p === 'ring' ? 'ring' : (p === 'solved' || p === 'card2' || p === 'end' || p === 'roll') ? 'solved' : '';
     badge.className = (p === 'ring' || p === 'card1' || p === 'play') ? 'pop' : '';
-    $('phoneHit').style.pointerEvents = p === 'ring' ? 'auto' : 'none';
+    $('phoneHit').style.pointerEvents = p === 'ring' && !two ? 'auto' : 'none';
     halo.style.opacity = p === 'play' ? .45 : 0;
     var k;
     for (k in people) people[k].hit.style.pointerEvents = p === 'pick' ? 'auto' : 'none';
     marks();
     if (p === 'welcome') {
-      G.fails = 0; G.reach = 150; G.count = 0; G.clock = G.clockTo = 450; setClock(fmt(450)); slots(); show(null);
+      setScene(1); G.count = 0; G.clock = G.clockTo = 450; setClock(fmt(450)); slots(); show(null);
       for (k in people) { people[k].put(0, 0, 0.3, 0); people[k].lookHold = null; }
       cs.mode = 'off';
     }
     if (p === 'pick') { for (k in people) { var s2 = SPOT_PICK[k]; people[k].wear('work'); people[k].put(s2[0], s2[1], s2[2], 1); } hero.hop(); }
     if (p === 'start') {
-      hero.wear('pj'); G.clock = 420; G.clockTo = 450; setClock(fmt(420));
-      for (k in people) { if (k === chosen) people[k].put(SPOT_PLAY[0], SPOT_PLAY[1], SPOT_PLAY[2], 1); else people[k].put(0, 0, 0.3, 0); }
+      hero.wear(SC.wear); G.clock = SC.from; G.clockTo = SC.to; setClock(fmt(SC.from)); hero.lookHold = null;
+      for (k in people) { if (k === chosen) people[k].put(SC.hero[0], SC.hero[1], SC.hero[2], 1); else people[k].put(0, 0, 0.3, 0); }
       cs.mode = 'off';
     }
     if (p === 'ring') { G.count = 1; G.nextCount = 0.25; badge.textContent = '1'; hero.lookHold = 5; }
-    if (p === 'card1') { show('card1'); playNotes(); }
+    if (p === 'card1') { if (two) { show('card1b'); playTiles(); } else { show('card1'); playNotes(); } }
     if (p === 'play') { show(null); cs.mode = 'wait'; cs.t = -0.4; hero.lookHold = null; }
     if (p === 'solved') { hero.lookHold = 4; }
-    if (p === 'card2') { show('card2'); playEvo(); }
+    if (p === 'card2') { if (two) { show('card2b'); openTiles(); } else { show('card2'); playEvo(); } }
     if (p === 'end') show('card3');
   }
+  // Scene 2 popups: the product tiles. Only the first is open; the character sighs at it; after Claude, all of them open.
+  var TILES = [
+    ['לומדת Storyfine', '#e8703a', 'M4 6h16v10H4zM2 19h20M10 9l5 2-5 2z'],
+    ['סרטון', '#6f8fb8', 'M3 6h18v12H3zM10 9l5 3-5 3z'],
+    ['פודקאסט', '#9a6fc0', 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6'],
+    ['משחק', '#58a66b', 'M7 8h10a5 5 0 0 1 4.6 7l-.6 1.500a2.300 2.300 0 0 1-4 .4L15.500 15h-7L7 16.900a2.300 2.300 0 0 1-4-.4L2.400 15A5 5 0 0 1 7 8zM7 11v3M5.500 12.500h3M16 11.500h.01M18 13.500h.01'],
+    ['סימולציה', '#e2a13a', 'M4 5h10v7H8l-3 3v-3H4zM16 9h4v8h-1v3l-3-3h-5v-2'],
+    ['אינפוגרפיקה', '#d9607a', 'M4 20V10M10 20V4M16 20v-7M22 20H2']
+  ];
+  ['tilesA', 'tilesB'].forEach(function (id) {
+    var h = '';
+    for (var i = 0; i < TILES.length; i++) h += '<div class="tile" style="--c:' + TILES[i][1] + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + TILES[i][2] + '"/></svg><b>' + TILES[i][0] + '</b></div>';
+    $(id).innerHTML = h;
+  });
+  var tileTimers = [];
+  function later(fn, ms) { tileTimers.push(setTimeout(fn, ms)); }
+  function lockTiles(id, liveFirst) { var ts = $(id).children; for (var i = 0; i < ts.length; i++) ts[i].className = i ? 'tile lock' : liveFirst ? 'tile live' : 'tile'; return ts; }
+  function sayIt() { var box = $('card1bbox'); if (box.classList.contains('said')) return; box.classList.add('said'); $('tilesA').children[0].className = 'tile'; later(function () { box.classList.add('ready'); }, 650); }
+  function playTiles() { tileTimers.forEach(clearTimeout); tileTimers = []; $('card1bbox').classList.remove('said', 'ready'); lockTiles('tilesA', true); later(sayIt, 2800); }
+  function openTiles() {
+    tileTimers.forEach(clearTimeout); tileTimers = [];
+    var ts = lockTiles('tilesB', false);
+    for (var i = 1; i < ts.length; i++) (function (e, n) { later(function () { e.className = 'tile pop'; }, 450 + n * 200); })(ts[i], i);
+  }
+  $('tilesA').addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('.tile') : null; if (!t) return;
+    if (t === this.children[0]) sayIt(); else { t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); }
+  });
   // Skill popup: step through the evolution sheet once and stay on the last frame.
   var evoTimer = 0;
   function evoFrame(i) { $('evo').style.backgroundPosition = (i % 6) * 20 + '% ' + Math.floor(i / 6) * 25 + '%'; }
@@ -761,16 +875,19 @@
     }
     noteTimer = setTimeout(function () { box.classList.add('ready'); }, first + (notes.length - 1) * gap + (calm ? 50 : 600));
   }
-  function solved() { burst(PHONE[0], PHONE[1] - 60, 14); hero.hop(); setPhase('solved'); }
+  function solved() { burst(TG[0], TG[1] - 60, 14); hero.hop(); setPhase('solved'); }
   $('goStart').addEventListener('click', function () { wipe(function () { setPhase('pick'); }); });
   $('goPlay').addEventListener('click', function () { wipe(function () { setPhase('start'); }); });
   $('goRandom').addEventListener('click', function () { choose(Math.random() < 0.5 ? 'woman' : 'man', true); wipe(function () { setPhase('start'); }); });
   Object.keys(people).forEach(function (k) { people[k].hit.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'pick') choose(k); }); });
   $('phoneHit').addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'ring') setPhase('card1'); });
+  $('monHit').addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'ring') setPhase('card1'); });
+  $('go1b').addEventListener('click', function () { setPhase('play'); });
+  $('go2b').addEventListener('click', function () { show(null); document.querySelector('.slot[data-n="2"]').className = 'slot on'; setTimeout(function () { setPhase('end'); }, 900); });
   $('go1').addEventListener('click', function () { setPhase('play'); });
   $('go2').addEventListener('click', function () {
     show(null); document.querySelector('.slot[data-n="1"]').className = 'slot on';
-    G.clockTo = 540; setPhase('roll');
+    setTimeout(function () { wipe(function () { setScene(2); setPhase('start'); }); }, 800);   // on to the office; the clock opens the next scene
   });
   $('go3').addEventListener('click', function () { wipe(function () { setPhase('welcome'); }); });
   $('view').addEventListener('pointerdown', function () { if (G.phase === 'intro' || G.phase === 'play' || G.phase === 'ring') hero.hop(); });
@@ -781,7 +898,7 @@
     var held = cs.mode === 'held';
     G.idle = (G.phase === 'ring' || G.phase === 'play') ? G.idle + dt : 0;
     var late = G.idle > HINT_AFTER || forceTip, onPhone = late && (G.phase === 'ring' || (G.phase === 'play' && held));
-    var text = held ? T.drop : T.tapPhone; if (tipPhone.textContent !== text) tipPhone.textContent = text;
+    var text = held ? T.drop : G.scene === 2 ? T.tap2 : T.tapPhone; if (tipPhone.textContent !== text) tipPhone.textContent = text;
     tipPhone.classList.toggle('on', onPhone);
     var peeking = cs.mode === 'stay' && cs.spot && G.phase === 'play';
     if (peeking && late) { tipCrit.style.left = cs.spot.tip[0] + 'px'; tipCrit.style.top = cs.spot.tip[1] + 'px'; tipCrit.className = 'tip ' + cs.spot.tip[2] + ' on'; }
@@ -792,7 +909,7 @@
     // every scene opens with the clock: it pops in above the kitchen, runs to the scene's hour, and leaves
     if (G.phase === 'start') {
       if (G.t > 0.3 && G.cs === 0) { clockShow(true); G.cs = 1; }
-      if (G.t > 0.75) { G.clock = Math.min(G.clockTo, G.clock + dt * 38); setClock(fmt(G.clock)); }
+      if (G.t > 0.75) { G.clock = Math.min(G.clockTo, G.clock + dt * (SC.to - SC.from) / 0.8); setClock(fmt(G.clock)); }
       if (G.t > 2.2 && G.cs === 1) { clockShow(false); G.cs = 2; }
       if (G.t > 2.55) setPhase('intro');
     }
@@ -832,6 +949,7 @@
   setPhase('welcome');
   var ph = /phase=(\w+)/.exec(qs);
   if (ph && ph[1] !== 'welcome') {
+    if (/scene=2/.test(qs)) { setScene(2); document.querySelector('.slot[data-n="1"]').className = 'slot on'; }
     if (ph[1] === 'end') { document.querySelector('.slot[data-n="1"]').className = 'slot on'; setClock('09:00'); }
     if (ph[1] !== 'pick') setPhase('start');
     if (ph[1] === 'roll') { G.clock = 450; G.clockTo = 540; setClock(fmt(450)); }

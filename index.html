@@ -102,6 +102,7 @@
   @keyframes mring { from { background: rgba(255, 182, 84, 0); } to { background: rgba(255, 182, 84, .9); } }
   #monGlow.solved { background: #fff6e6; }
   #monIcon { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--alert); color: #fff; font: 800 56px/76px var(--font); text-align: center; opacity: 0; transform: skewY(2.5deg); }
+  #monIcon svg { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   #office.calling #monIcon { opacity: 1; animation: pop .5s ease-out infinite alternate; }
   #monTiles { position: absolute; left: 26px; top: 20px; width: 180px; height: 114px; display: grid; grid-template-columns: repeat(3, 52px); grid-auto-rows: 52px; gap: 10px 12px; transform: skewY(2.5deg); }
   #monTiles i { background: url(icons.webp) 0 0 / 600% 100% no-repeat; opacity: 0; transform: scale(.3); transition: opacity .25s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
@@ -202,6 +203,10 @@
   .row { display: flex; justify-content: center; align-items: center; gap: .6em; flex-wrap: wrap; }
 
   /* the clock sits under the title; it pops in, and leaves by shrinking away */
+  /* scene 2 opens with a message from the manager, like a phone notification dropping in from the top */
+  #toast { position: absolute; left: 50%; top: 6.3em; width: 21.5em; max-width: none; height: auto; margin-left: -10.75em; opacity: 0; transform: translateY(-2.2em) scale(.9);
+           transition: opacity .25s, transform .4s cubic-bezier(.3, 1.5, .5, 1); pointer-events: none; z-index: 3; filter: drop-shadow(0 .3em .5em rgba(74, 44, 23, .25)); }
+  #toast.on { opacity: 1; transform: none; }
   #clock { position: absolute; left: 50%; top: 3.4em; margin-left: -3.6em; width: 7.2em; aspect-ratio: 492 / 199; font-size: 1.75em; background: url(ui-clock.webp) center / 100% 100% no-repeat; direction: ltr;
            opacity: 0; transform: scale(0); transition: transform .34s cubic-bezier(.6, -.4, .75, .2), opacity .01s linear .34s; pointer-events: none; }
   #clock.show { opacity: 1; transform: none; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .01s; }
@@ -241,7 +246,8 @@
   @keyframes pbuzz { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
   .pn { position: absolute; width: 50%; height: auto; opacity: 0; will-change: transform, opacity; }
   /* scene 2 popups: the product tiles (placeholders until the painted ones arrive) */
-  .gcard p.story2 { color: var(--ink); font-weight: 500; margin: 0 .4em .6em; }
+  .gcard p.story2 { color: var(--ink); font-weight: 500; margin: 0 .4em .15em; }
+  .gcard p.ask2 { color: var(--ink); font-weight: 800; font-size: 1.15em; margin: 0 .4em .3em; }
   .tiles { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: .9em .3em; margin: .7em .2em .8em; direction: rtl; }
   .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: .15em; color: var(--ink); }
   .tile .ico { width: 5.4em; height: 5.4em; background: url(icons.webp) 0 0 / 600% 100% no-repeat; transition: filter .3s, opacity .3s; }
@@ -301,7 +307,7 @@
   <div id="badge">1</div>
   </div>
   <div id="office" hidden>
-    <div id="monGlow"><div id="monTiles"><i style="--c:#e8703a"></i><i style="--c:#6f8fb8"></i><i style="--c:#9a6fc0"></i><i style="--c:#58a66b"></i><i style="--c:#e2a13a"></i><i style="--c:#d9607a"></i></div><div id="monIcon">!</div></div>
+    <div id="monGlow"><div id="monTiles"><i style="--c:#e8703a"></i><i style="--c:#6f8fb8"></i><i style="--c:#9a6fc0"></i><i style="--c:#58a66b"></i><i style="--c:#e2a13a"></i><i style="--c:#d9607a"></i></div><div id="monIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7"/></svg></div></div>
     <div id="socket"></div>
     <div class="ml l"><i></i></div><div class="ml r"><i></i></div><div class="ml l d2"><i></i></div><div class="ml r d2"><i></i></div>
   </div>
@@ -361,6 +367,7 @@
   <!-- in the game: title and clock on top, skills at the bottom -->
   <div class="screen" id="scGame" hidden>
     <div class="top">
+      <img id="toast" data-src="note-mgr.webp" alt="הודעה מהמנהלת שלי: העברתי לך את כל החומרים לפיתוח הכשרת מנהלים, החברה כולה סומכת עליך">
       <div id="clock" aria-label="השעה"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span id="clockT" role="img" aria-label="07:30"></span></div>
       <img id="hlogo" alt="אני וקלוד, יום בחיי מפתח למידה">
     </div>
@@ -403,6 +410,7 @@
   <div class="cardw" id="card1b" hidden>
     <div class="gcard big" id="card1bbox">
       <p class="story2" id="txStory2"></p>
+      <p class="ask2" id="txAsk2"></p>
       <div class="tiles" id="tilesA"></div>
       <div><span class="say">שוב סטוריפיין?</span></div>
       <div class="after"><p class="do" id="txDo2"></p><button type="button" class="btn" id="go1b">קדימה</button></div>
@@ -595,10 +603,10 @@
 
   // Wording that addresses the player follows the avatar they chose.
   var TEXT = {
-    woman: { tap2: 'לחצי על המחשב', todo2: 'Claude מת לעזור. חברי אותו למחשב!', plugMe: 'חברי אותי!', please: 'בבקשה תני לי לעזור', pick: 'תבחרי, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה: לפתח תכנית הכשרה למנהלים. החברה סומכת עלייך.',
+    woman: { tap2: 'לחצי על המחשב', todo2: 'Claude מת לעזור. חברי אותו למחשב!', plugMe: 'חברי אותי!', please: 'בבקשה תני לי לעזור', pick: 'תבחרי, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה לפתח תכנית הכשרה למנהלים', ask2: 'מה התוצר שתפתחי?', toast: 'שלחתי לך משימה חדשה במייל. תסתכלי?',
              tapPhone: 'לחצי על הטלפון', catchMe: 'תפסי אותי!', drop: 'לכאן!', todo: 'תפסי את Claude וגררי אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקשי.' },
-    man:   { tap2: 'לחץ על המחשב', todo2: 'Claude מת לעזור. חבר אותו למחשב!', plugMe: 'חבר אותי!', please: 'בבקשה תן לי לעזור', pick: 'תבחר, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה: לפתח תכנית הכשרה למנהלים. החברה סומכת עליך.',
+    man:   { tap2: 'לחץ על המחשב', todo2: 'Claude מת לעזור. חבר אותו למחשב!', plugMe: 'חבר אותי!', please: 'בבקשה תן לי לעזור', pick: 'תבחר, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה לפתח תכנית הכשרה למנהלים', ask2: 'מה התוצר שתפתח?', toast: 'שלחתי לך משימה חדשה במייל. תסתכל?',
              tapPhone: 'לחץ על הטלפון', catchMe: 'תפוס אותי!', drop: 'לכאן!', todo: 'תפוס את Claude וגרור אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקש.' }
   };
@@ -609,7 +617,7 @@
   function choose(name, quiet) {
     chosen = name; hero = people[name]; T = TEXT[name];
     $('txDo').textContent = T.todo; $('txSkill').textContent = T.skill; $('tipCrit').textContent = T.catchMe;
-    $('txDo2').textContent = T.todo2; $('txStory2').textContent = T.story2; $('txSkill2').textContent = 'לא כל צורך חייב להפוך לעוד לומדה. עם Claude אפשר לפתוח מגוון תוצרים, קונספטים ופתרונות למידה.';
+    $('txDo2').textContent = T.todo2; $('txStory2').textContent = T.story2; $('txAsk2').textContent = T.ask2; $('txSkill2').textContent = 'לא כל צורך חייב להפוך לעוד לומדה. עם Claude אפשר לפתוח מגוון תוצרים, קונספטים ופתרונות למידה.';
     marks();
     var ask = $('askT'), title = name === 'woman' ? 'אני מפתחת למידה' : 'אני מפתח למידה';
     ask.classList.toggle('m', name === 'man');
@@ -907,6 +915,7 @@
     if (p === 'welcome' || p === 'start' || p === 'slide') { cable.mode = 'off'; beg.on = false; }
     screen(p === 'welcome' ? 'welcome' : p === 'pick' ? 'pick' : 'game');
     var two = G.scene === 2;
+    if (p !== 'intro') $('toast').classList.remove('on');
     stage.classList.toggle('ringing', p === 'ring' && !two);
     $('office').classList.toggle('calling', p === 'ring' && two);
     $('monGlow').className = two && (p === 'solved' || p === 'card2' || p === 'end') ? 'solved' : '';
@@ -1096,7 +1105,10 @@
         setScene(2); hero.put(k2[0], k2[1], k2[2], 1); setPhase('intro');
       }
     }
-    if (G.phase === 'intro' && G.t > 1.0) setPhase('ring');
+    if (G.phase === 'intro') {
+      if (G.scene === 2) { $('toast').classList.toggle('on', G.t > 0.35 && G.t < 3.9); if (G.t > 4.2) setPhase('ring'); }
+      else if (G.t > 1.0) setPhase('ring');
+    }
     if (G.phase === 'ring' && G.count < 10 && G.t > G.nextCount) { G.count++; G.nextCount = G.t + Math.max(0.09, 0.3 - G.count * 0.02); badge.textContent = G.count; badge.className = ''; void badge.offsetWidth; badge.className = 'pop'; }
     if (G.phase === 'solved' && G.t > 1.5) setPhase('card2');
     if (G.phase === 'roll') {   // the same clock moment, running on to the next scene's hour

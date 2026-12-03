@@ -112,6 +112,21 @@
   .ml.l i { border-left-color: var(--accent); } .ml.r i { border-right-color: var(--accent); }
   #office.calling .ml { animation: rl 1.1s ease-out infinite; }
   #office.calling .ml.d2 { animation-delay: .45s; }
+  #socket { left: 672px; top: 826px; width: 34px; height: 50px; border-radius: 10px; background: #5b5257; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .22); }
+  #socket::before, #socket::after { content: ""; position: absolute; left: 12px; width: 16px; height: 8px; border-radius: 3px; background: #2c2629; }
+  #socket::before { top: 12px; } #socket::after { top: 30px; }
+  /* the cable: one rope path drawn four times (shadow, body, shine, travelling pulse), and a plug that follows its end */
+  #cable { left: 0; top: 0; pointer-events: none; overflow: visible; }
+  #cable path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  #cabA { stroke: rgba(60, 30, 10, .22); stroke-width: 20; transform: translateY(7px); }
+  #cabB { stroke: #4b4154; stroke-width: 15; }
+  #cabC { stroke: #8a7d96; stroke-width: 4; transform: translateY(-3.5px); }
+  #cabP { stroke: #ffd76a; stroke-width: 9; stroke-dasharray: 70 3000; opacity: 0; }
+  #plug { left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; }
+  #plug i { position: absolute; left: -10px; top: -25px; width: 60px; height: 50px; box-sizing: border-box; border-radius: 15px; background: #f6ead8; border: 6px solid #4b4154; box-shadow: inset 0 -7px 0 rgba(0, 0, 0, .12); }
+  #plug i::before, #plug i::after { content: ""; position: absolute; left: 100%; margin-left: 5px; width: 20px; height: 8px; border-radius: 0 4px 4px 0; background: #a9a2b3; }
+  #plug i::before { top: 6px; } #plug i::after { bottom: 6px; }
+  #plugHit { left: 0; top: 0; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; touch-action: none; cursor: grab; }
   #monHit { left: 690px; top: 715px; width: 285px; height: 250px; cursor: pointer; }
 
   /* small hint bubbles that appear only after a few idle seconds */
@@ -271,6 +286,7 @@
   </div>
   <div id="office" hidden>
     <div id="monGlow"><div id="monTiles"><i style="--c:#e8703a"></i><i style="--c:#6f8fb8"></i><i style="--c:#9a6fc0"></i><i style="--c:#58a66b"></i><i style="--c:#e2a13a"></i><i style="--c:#d9607a"></i></div><div id="monIcon">!</div></div>
+    <div id="socket"></div>
     <div class="ml l"><i></i></div><div class="ml r"><i></i></div><div class="ml l d2"><i></i></div><div class="ml r d2"><i></i></div>
   </div>
   <div id="slot">
@@ -294,6 +310,9 @@
   <div class="tip" id="tipCrit"></div>
   </div>
   <div id="heldLayer"></div>
+  <svg id="cable" viewBox="0 0 1024 1536" width="1024" height="1536" aria-hidden="true" style="display:none"><path id="cabA"/><path id="cabB"/><path id="cabC"/><path id="cabP"/></svg>
+  <div id="plug" style="display:none"><i></i></div>
+  <div id="plugHit" role="button" aria-label="התקע של Claude" style="display:none"></div>
 </div>
 </div>
 
@@ -558,10 +577,10 @@
 
   // Wording that addresses the player follows the avatar they chose.
   var TEXT = {
-    woman: { tap2: 'לחצי על המחשב', todo2: 'תפסי את Claude וגררי אותו אל המסך.', story2: 'קיבלת משימה: לפתח תכנית הכשרה למנהלים. החברה סומכת עלייך.',
+    woman: { tap2: 'לחצי על המחשב', todo2: 'Claude מת לעזור. חברי אותו למחשב!', plugMe: 'חברי אותי!', story2: 'קיבלת משימה: לפתח תכנית הכשרה למנהלים. החברה סומכת עלייך.',
              tapPhone: 'לחצי על הטלפון', catchMe: 'תפסי אותי!', drop: 'לכאן!', todo: 'תפסי את Claude וגררי אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקשי.' },
-    man:   { tap2: 'לחץ על המחשב', todo2: 'תפוס את Claude וגרור אותו אל המסך.', story2: 'קיבלת משימה: לפתח תכנית הכשרה למנהלים. החברה סומכת עליך.',
+    man:   { tap2: 'לחץ על המחשב', todo2: 'Claude מת לעזור. חבר אותו למחשב!', plugMe: 'חבר אותי!', story2: 'קיבלת משימה: לפתח תכנית הכשרה למנהלים. החברה סומכת עליך.',
              tapPhone: 'לחץ על הטלפון', catchMe: 'תפוס אותי!', drop: 'לכאן!', todo: 'תפוס את Claude וגרור אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקש.' }
   };
@@ -620,7 +639,7 @@
     { name: 'island', clip: [[300,880],[618,880],[618,1090],[300,1090]], show: [590, 985, -90], hide: [735, 985, -90], k: 0.16, tip: [352, 836, 'tr'], box: [300, 870, 625, 1100] }
   ];
   // scene 2 (office): above the monitor, leaning out of its left side, and up from behind the chair
-  var MON = [826, 827];
+  var MON = [826, 827], SOCK = [672, 851];
   var SPOTS2 = [
     { name: 'monTop',  clip: [[690,400],[970,400],[970,768],[955,768],[954,758],[947,752],[720,741],[712,742],[707,748],[705,768],[690,768]], show: [830, 748, 0], hide: [830, 915, 0], k: 0.2, tip: [528, 620, 'tr'], box: [690, 480, 970, 770] },
     { name: 'monLeft', clip: [[540,690],[708,690],[708,760],[706,800],[540,800]], show: [680, 762, -90], hide: [830, 762, -90], k: 0.15, tip: [442, 613, 'tr'], box: [540, 690, 708, 800] },
@@ -628,7 +647,7 @@
   ];
   var SCENES = {
     1: { spots: SPOTS,  target: PHONE, diveDy: -40, hero: SPOT_PLAY,         wear: 'pj',   from: 420, to: 450, tipAt: [236, 520] },
-    2: { spots: SPOTS2, target: MON,   diveDy: 0,   hero: [295, 1250, 0.43], wear: 'work', from: 450, to: 565, tipAt: [150, 615] }
+    2: { spots: SPOTS2, target: SOCK,  diveDy: 0,   hero: [405, 1252, 0.43], wear: 'work', from: 450, to: 565, tipAt: [150, 615] }
   };
   var SC = SCENES[1], SP = SPOTS, TG = PHONE;
   var cs = { ox: 0, oy: 0, mode: 'off', t: 0, spot: null, last: -1, k: 0.22, blinkAt: 0.7, px: 0, py: 0, vx: 0, vy: 0, th: 0, om: 0, tx: 0, ty: 0, ground: 0, fall: 0, fx: 0, fy: 0, fk: 0, walls: false };
@@ -675,6 +694,18 @@
     if (holdHeld && cs.mode !== 'held') { heldLayer.appendChild(crit); cs.ox = cs.oy = 0; anchor(TUFT); face('caught'); cs.mode = 'held'; cs.px = cs.tx = 560; cs.py = cs.ty = 520; cs.th = +holdHeld[1]; cs.k = 0.3; crit.style.opacity = 1; }
     if (cs.mode === 'off') { crit.style.display = 'none'; return; }
     crit.style.display = '';
+    if (cs.mode === 'beg') {   // scene 2: he stands by the desk, one hand up, the other holding the plug out
+      if (crit.parentNode !== heldLayer) { heldLayer.appendChild(crit); cs.ox = cs.oy = 0; anchor(EYES); }
+      crit.style.opacity = 1;
+      var happy = cable.mode === 'on' || cable.mode === 'in', grow = back(Math.min(1, cs.t / 0.35));
+      var by = happy ? -Math.abs(Math.sin(t * 9)) * 16 : Math.sin(t * 5) * 3;
+      var aR = happy ? -70 + Math.sin(t * 18) * 14 : -42 + Math.sin(t * 5) * 4, aL = happy ? 70 + Math.sin(t * 18 + 1) * 14 : 58 + Math.sin(t * 11) * 16;
+      place(BEG[0], BEG[1] + by, 0, BEG[2] * grow); limbs(aL, aR, 0, 0);
+      face(!happy && (t % 2.9) < 0.13 ? 'blink' : 'idle');
+      var ra = aR * Math.PI / 180;
+      cable.bob = by; cable.hand = [BEG[0] + (290 + 105 * Math.cos(ra)) * BEG[2], BEG[1] + by + (138 + 105 * Math.sin(ra)) * BEG[2]];
+      return;
+    }
     if (cs.mode === 'wait') { crit.style.opacity = 0; if (cs.t > 0 || holdPeek) nextSpot(); if (holdPeek) { cs.mode = 'stay'; cs.t = 0; cs.blinkAt = 99; } return; }
 
     if (cs.mode === 'in' || cs.mode === 'stay' || cs.mode === 'out') {
@@ -735,6 +766,71 @@
     }
   }
 
+  // ---- scene 2: the cable. A rope of linked points from Claude to the plug; the player drags the plug into the socket. ----
+  var BEG = [172, 1112, 0.2], CN = 18, CLEN = 740, FLOOR = 1240, PLUG_IN = [SOCK[0] - 27, SOCK[1]];
+  var cable = { mode: 'off', t: 0, x: [], y: [], px: [], py: [], tx: 0, ty: 0, gx: 0, gy: 0, fx: 0, fy: 0, ex: 0, ey: 0, hand: [BEG[0] + 80, BEG[1] - 6], bob: 0, ang: -0.6 };
+  var cabSvg = $('cable'), cabPaths = [$('cabA'), $('cabB'), $('cabC'), $('cabP')], plugEl = $('plug'), plugHit = $('plugHit');
+  function cableStart() {
+    var ax = BEG[0] + 14, ay = BEG[1] + 78, h = cable.hand;
+    for (var i = 0; i < CN; i++) { var u = i / (CN - 1), sag = Math.sin(u * Math.PI); cable.x[i] = cable.px[i] = ax + (h[0] - ax) * u + sag * 130; cable.y[i] = cable.py[i] = Math.min(FLOOR, ay + (h[1] - ay) * u + sag * 60); }
+    cable.mode = 'rest'; cable.t = 0; cable.ang = -0.6; cable.ex = h[0]; cable.ey = h[1];
+  }
+  function plugSnap() { cable.mode = 'in'; cable.t = 0; cable.fx = cable.ex; cable.fy = cable.ey; halo.style.opacity = 0; }
+  function cableFrame(t, dt) {
+    var on = cable.mode !== 'off';
+    cabSvg.style.display = plugEl.style.display = on ? '' : 'none'; plugHit.style.display = on && G.phase === 'play' ? '' : 'none';
+    if (!on) return;
+    cable.t += dt;
+    var ax = BEG[0] + 14, ay = BEG[1] + 78 + cable.bob, ex, ey, n = CN - 1, i, k, u;
+    if (cable.mode === 'held') {
+      ex = cable.tx; ey = Math.min(FLOOR, cable.ty);
+      var dx = ex - ax, dy = ey - ay, d = Math.sqrt(dx * dx + dy * dy), m = CLEN * 0.95; if (d > m) { ex = ax + dx * m / d; ey = ay + dy * m / d; }
+      cable.ex = ex; cable.ey = ey;
+      var sx = ex - PLUG_IN[0], sy = ey - PLUG_IN[1]; if (sx * sx + sy * sy < 46 * 46) plugSnap();
+    }
+    else if (cable.mode === 'rest') { ex = cable.hand[0]; ey = cable.hand[1]; }
+    else if (cable.mode === 'back') { u = ease(cable.t / 0.4); ex = cable.fx + (cable.hand[0] - cable.fx) * u; ey = cable.fy + (cable.hand[1] - cable.fy) * u; if (cable.t >= 0.4) cable.mode = 'rest'; }
+    else if (cable.mode === 'in') { u = ease(cable.t / 0.14); ex = cable.fx + (PLUG_IN[0] - cable.fx) * u; ey = cable.fy + (PLUG_IN[1] - cable.fy) * u; if (cable.t >= 0.14) { cable.mode = 'on'; cable.t = 0; } }
+    else { ex = PLUG_IN[0]; ey = PLUG_IN[1]; if (G.phase === 'play' && cable.t > 0.55) solved(); }
+    cable.ex = ex; cable.ey = ey;
+    var g = 2600 * dt * dt, seg = CLEN / n, X = cable.x, Y = cable.y;
+    for (i = 1; i < n; i++) { var vx = (X[i] - cable.px[i]) * 0.93, vy = (Y[i] - cable.py[i]) * 0.93; cable.px[i] = X[i]; cable.py[i] = Y[i]; X[i] += vx; Y[i] += vy + g; }
+    for (k = 0; k < 12; k++) {
+      X[0] = ax; Y[0] = ay; X[n] = ex; Y[n] = ey;
+      for (i = 0; i < n; i++) {
+        var qx = X[i + 1] - X[i], qy = Y[i + 1] - Y[i], ql = Math.sqrt(qx * qx + qy * qy) || 1, w0 = i === 0 ? 0 : 1, w1 = i + 1 === n ? 0 : 1, df = (ql - seg) / ql / (w0 + w1);
+        X[i] += qx * df * w0; Y[i] += qy * df * w0; X[i + 1] -= qx * df * w1; Y[i + 1] -= qy * df * w1;
+      }
+      for (i = 1; i < n; i++) if (Y[i] > FLOOR) { Y[i] = FLOOR; X[i] += (cable.px[i] - X[i]) * 0.3; }
+    }
+    var dd = 'M' + X[0].toFixed(1) + ' ' + Y[0].toFixed(1);
+    for (i = 1; i < n; i++) dd += 'Q' + X[i].toFixed(1) + ' ' + Y[i].toFixed(1) + ' ' + ((X[i] + X[i + 1]) / 2).toFixed(1) + ' ' + ((Y[i] + Y[i + 1]) / 2).toFixed(1);
+    dd += 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1);
+    for (i = 0; i < 4; i++) cabPaths[i].setAttribute('d', dd);
+    var lit = cable.mode === 'on';
+    cabPaths[3].style.opacity = lit ? 1 : 0; if (lit) cabPaths[3].style.strokeDashoffset = (70 - ((cable.t * 1.7) % 1) * (CLEN + 160)).toFixed(0);
+    var want = (cable.mode === 'in' || lit) ? 0 : cable.mode === 'rest' ? -0.6 : Math.atan2(ey - Y[n - 2], ex - X[n - 2]), da = want - cable.ang;
+    while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    cable.ang += da * Math.min(1, dt * 14);
+    plugEl.style.transform = 'translate(' + ex + 'px,' + ey + 'px) rotate(' + cable.ang + 'rad)';
+    plugHit.style.transform = 'translate(' + (ex + Math.cos(cable.ang) * 25) + 'px,' + (ey + Math.sin(cable.ang) * 25) + 'px)';
+  }
+  plugHit.addEventListener('pointerdown', function (ev) {
+    if (G.phase !== 'play' || (cable.mode !== 'rest' && cable.mode !== 'back')) return;
+    ev.stopPropagation(); ev.preventDefault();
+    try { plugHit.setPointerCapture(ev.pointerId); } catch (e) {}
+    var q = toStage(ev); cable.gx = cable.ex - q[0]; cable.gy = cable.ey - q[1]; cable.tx = cable.ex; cable.ty = cable.ey; cable.mode = 'held'; G.idle = 0; halo.style.opacity = 1;
+  });
+  plugHit.addEventListener('pointermove', function (ev) { if (cable.mode === 'held') { var q = toStage(ev); cable.tx = q[0] + cable.gx; cable.ty = q[1] + cable.gy; } });
+  function plugDrop() {
+    if (cable.mode !== 'held') return;
+    G.idle = 0;
+    var dx = cable.ex - PLUG_IN[0], dy = cable.ey - PLUG_IN[1];
+    if (Math.sqrt(dx * dx + dy * dy) < G.reach) { plugSnap(); return; }
+    G.fails++; G.reach = Math.min(260, G.reach + 45); cable.mode = 'back'; cable.t = 0; cable.fx = cable.ex; cable.fy = cable.ey; halo.style.opacity = .45;
+  }
+  plugHit.addEventListener('pointerup', plugDrop); plugHit.addEventListener('pointercancel', plugDrop);
+
   // ---- flow: welcome -> pick -> (start) -> intro -> ring -> card1 -> play -> solved -> card2 -> roll -> end ----
   var halo = $('halo'), pscreen = $('pscreen'), badge = $('badge'), clockT = $('clockT');
   var G = { scene: 1, phase: 'boot', t: 0, idle: 0, fails: 0, reach: 150, count: 0, nextCount: 0, clock: 450, clockTo: 450 };
@@ -777,6 +873,7 @@
   function setPhase(p) {
     G.phase = p; G.t = 0; G.idle = 0; G.cs = 0;
     if (p !== 'start' && p !== 'roll' && p !== 'slide') clockShow(false);
+    if (p === 'welcome' || p === 'start' || p === 'slide') cable.mode = 'off';
     screen(p === 'welcome' ? 'welcome' : p === 'pick' ? 'pick' : 'game');
     var two = G.scene === 2;
     stage.classList.toggle('ringing', p === 'ring' && !two);
@@ -810,7 +907,7 @@
     }
     if (p === 'ring') { G.count = 1; G.nextCount = 0.25; badge.textContent = '1'; hero.lookHold = 5; }
     if (p === 'card1') { if (two) { show('card1b'); playTiles(); } else { show('card1'); playNotes(); } }
-    if (p === 'play') { show(null); cs.mode = 'wait'; cs.t = -0.4; hero.lookHold = null; }
+    if (p === 'play') { show(null); hero.lookHold = null; if (two) { cs.mode = 'beg'; cs.t = 0; cableStart(); } else { cs.mode = 'wait'; cs.t = -0.4; } }
     if (p === 'solved') { hero.lookHold = 4; }
     if (p === 'card2') { if (two) { show('card2b'); openTiles(); } else { show('card2'); playEvo(); } }
     if (p === 'end') show('card3');
@@ -902,13 +999,14 @@
   // hints: only when the player has done nothing for a few seconds
   var tipPhone = $('tipPhone'), tipCrit = $('tipCrit'), HINT_AFTER = 3.5, forceTip = /tips/.test(qs);
   function hintFrame(dt) {
-    var held = cs.mode === 'held';
+    var two = G.scene === 2, held = two ? cable.mode === 'held' : cs.mode === 'held';
     G.idle = (G.phase === 'ring' || G.phase === 'play') ? G.idle + dt : 0;
     var late = G.idle > HINT_AFTER || forceTip, onPhone = late && (G.phase === 'ring' || (G.phase === 'play' && held));
     var text = held ? T.drop : G.scene === 2 ? T.tap2 : T.tapPhone; if (tipPhone.textContent !== text) tipPhone.textContent = text;
     tipPhone.classList.toggle('on', onPhone);
-    var peeking = cs.mode === 'stay' && cs.spot && G.phase === 'play';
-    if (peeking && late) { tipCrit.style.left = cs.spot.tip[0] + 'px'; tipCrit.style.top = cs.spot.tip[1] + 'px'; tipCrit.className = 'tip ' + cs.spot.tip[2] + ' on'; }
+    var peeking = G.phase === 'play' && (two ? cable.mode === 'rest' : cs.mode === 'stay' && cs.spot), tp = two ? [BEG[0] - 40, BEG[1] - 235, 'tl'] : peeking ? cs.spot.tip : null;
+    var ct = two ? T.plugMe : T.catchMe; if (tipCrit.textContent !== ct) tipCrit.textContent = ct;
+    if (peeking && late) { tipCrit.style.left = tp[0] + 'px'; tipCrit.style.top = tp[1] + 'px'; tipCrit.className = 'tip ' + tp[2] + ' on'; }
     else tipCrit.classList.remove('on');
   }
   function flowFrame(dt) {
@@ -956,7 +1054,7 @@
       if (b.t > 0.9) { b.e.remove(); bits.splice(i, 1); continue; }
       b.e.style.transform = 'translate(' + b.x + 'px,' + b.y + 'px)'; b.e.style.opacity = 1 - b.t / 0.9;
     }
-    critFrame(t, dt);
+    critFrame(t, dt); cableFrame(t, dt);
     frames++;
     if (now - fpsT > 500) { fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; if (!dbg.hidden) dbg.textContent = fps + ' fps  ' + G.phase + '\n' + window.innerWidth + 'x' + window.innerHeight + ' @' + window.devicePixelRatio + 'x'; }
     requestAnimationFrame(frame);

@@ -386,20 +386,38 @@
   // Rigs are in character-image pixels (1024 x 1536). Each part is the same image cut by a polygon.
   // An outfit is just another image drawn with the same rig; the head always comes from the base image, so the face never changes.
   var CHARS = {
-    woman: { img: 'woman.webp', img2: 'woman-eyes.webp', feet: [512, 1492], eyes: [375, 335, 675, 495], parts: {
-      legs:  { poly: [[400,815],[640,815],[660,1050],[660,1300],[730,1400],[730,1536],[290,1536],[290,1400],[370,1300],[378,1050]] },
-      armL:  { pivot: [355, 870], poly: [[305,868],[398,868],[392,900],[372,1000],[360,1120],[225,1120],[225,950]] },
-      armR:  { pivot: [672, 870], poly: [[628,868],[722,868],[800,950],[800,1125],[680,1125],[668,1000],[645,890]] },
-      head:  { pivot: [512, 625], poly: [[0,0],[1024,0],[1024,622],[575,622],[565,655],[460,655],[450,622],[0,622]] },
-      torso: { pivot: [512, 830], poly: [[455,618],[570,618],[630,668],[728,790],[726,885],[610,890],[600,822],[437,822],[425,890],[305,885],[303,790],[395,668]] } } },
-    man: { img: 'man.webp', img2: 'man-eyes.webp', feet: [512, 1500], eyes: [405, 290, 655, 445], parts: {
-      legs:  { poly: [[415,915],[640,915],[645,1300],[735,1400],[735,1536],[290,1536],[290,1400],[385,1300]] },
-      armL:  { pivot: [355, 895], poly: [[298,890],[410,890],[410,960],[385,1010],[380,1180],[225,1180],[225,980]] },
-      armR:  { pivot: [700, 895], poly: [[640,890],[752,890],[810,960],[815,1190],[675,1190],[662,1010],[645,960]] },
-      head:  { pivot: [517, 628], poly: [[0,0],[1024,0],[1024,622],[600,622],[565,655],[468,655],[440,622],[0,622]] },
-      torso: { pivot: [527, 930], poly: [[455,618],[580,618],[650,650],[755,800],[752,905],[645,905],[640,925],[418,925],[412,908],[298,908],[295,795],[405,650]] } } }
+    woman: { img: 'woman.webp', img2: 'woman-eyes.webp', eyes: [375, 335, 675, 495],
+      head: { pivot: [512, 625], poly: [[0,0],[1024,0],[1024,622],[575,622],[565,655],[460,655],[450,622],[0,622]] },
+      outfits: {
+        work: { img: 'woman.webp', feet: [512, 1492], headShift: [0, 0], parts: {
+          legs:  { poly: [[400,815],[640,815],[660,1050],[660,1300],[730,1400],[730,1536],[290,1536],[290,1400],[370,1300],[378,1050]] },
+          armL:  { pivot: [355, 870], poly: [[305,868],[398,868],[392,900],[372,1000],[360,1120],[225,1120],[225,950]] },
+          armR:  { pivot: [672, 870], poly: [[628,868],[722,868],[800,950],[800,1125],[680,1125],[668,1000],[645,890]] },
+          torso: { pivot: [512, 830], poly: [[455,618],[570,618],[630,668],[728,790],[726,885],[610,890],[600,822],[437,822],[425,890],[305,885],[303,790],[395,668]] } } },
+        // pajamas: the sleeves hang free of the body, so each whole arm swings from the shoulder
+        pj: { img: 'woman-pj.webp', feet: [512, 1505], headShift: [0, 0], parts: {
+          legs:  { poly: [[385,915],[645,915],[650,1300],[735,1400],[735,1536],[285,1536],[285,1400],[370,1300]] },
+          armL:  { pivot: [420, 700], poly: [[445,650],[436,800],[426,820],[416,840],[406,860],[396,880],[388,900],[378,920],[365,940],[355,1000],[350,1040],[350,1120],[225,1120],[225,900],[270,820],[330,740],[380,690],[410,655]] },
+          armR:  { pivot: [620, 700], poly: [[595,650],[606,815],[614,840],[622,860],[632,880],[639,900],[648,920],[665,940],[680,1000],[680,1125],[800,1125],[800,900],[760,820],[700,740],[660,690],[630,655]] },
+          torso: { pivot: [512, 930], poly: [[450,618],[590,618],[612,668],[608,815],[612,840],[619,860],[627,880],[634,900],[640,922],[640,945],[388,945],[389,922],[396,900],[405,880],[414,860],[423,840],[431,815],[428,668]] } } }
+      } },
+    man: { img: 'man.webp', img2: 'man-eyes.webp', eyes: [405, 290, 655, 445],
+      head: { pivot: [517, 628], poly: [[0,0],[1024,0],[1024,622],[600,622],[565,655],[468,655],[440,622],[0,622]] },
+      outfits: {
+        work: { img: 'man.webp', feet: [512, 1500], headShift: [0, 0], parts: {
+          legs:  { poly: [[415,915],[640,915],[645,1300],[735,1400],[735,1536],[290,1536],[290,1400],[385,1300]] },
+          armL:  { pivot: [355, 895], poly: [[298,890],[410,890],[410,960],[385,1010],[380,1180],[225,1180],[225,980]] },
+          armR:  { pivot: [700, 895], poly: [[640,890],[752,890],[810,960],[815,1190],[675,1190],[662,1010],[645,960]] },
+          torso: { pivot: [527, 930], poly: [[455,618],[580,618],[650,650],[755,800],[752,905],[645,905],[640,925],[418,925],[412,908],[298,908],[295,795],[405,650]] } } },
+        // in this image the body sits higher, so the approved head is placed on it with a shift
+        pj: { img: 'man-pj.webp', feet: [512, 1508], headShift: [0, -60], parts: {
+          legs:  { poly: [[375,925],[665,925],[665,1300],[740,1400],[740,1536],[280,1536],[280,1400],[360,1300]] },
+          armL:  { pivot: [400, 650], poly: [[425,600],[418,757],[410,780],[404,800],[398,820],[391,840],[383,860],[379,880],[370,900],[348,920],[340,1000],[340,1125],[195,1125],[195,880],[240,800],[300,700],[360,625],[400,600]] },
+          armR:  { pivot: [640, 650], poly: [[612,600],[622,775],[624,780],[629,800],[635,820],[642,840],[650,860],[654,880],[662,900],[685,920],[700,1000],[700,1125],[835,1125],[835,880],[790,800],[730,700],[670,625],[640,600]] },
+          torso: { pivot: [517, 940], poly: [[450,560],[585,560],[628,615],[625,775],[630,800],[635,820],[642,840],[650,860],[654,880],[662,900],[662,950],[372,950],[370,900],[379,880],[383,860],[391,840],[398,820],[404,800],[410,780],[414,757],[410,615]] } } }
+      } }
   };
-  var charsLayer = $('chars');
+  var charsLayer = $('chars'), holdPose = /pose=jump/.test(qs);
   function makeHuman(name, seed) {
     var R = CHARS[name], H = { name: name, x: 0, y: 0, k: 0.34, alpha: 1, tx: 0, ty: 0, tk: 0.34, talpha: 1, look: 0, lookTarget: 0, lookHold: null, nextLook: 1 + seed, blinkAt: 1 + seed * 1.7, blink: -1, jump: -1, seed: seed, sized: 0 };
     H.shadow = mk('hshadow', charsLayer); H.ring = mk('hring', charsLayer);
@@ -407,12 +425,17 @@
     var b = H.body = mk('hb', root), el = H.el = {};
     el.legs = mk('p', b); el.armL = mk('p', b); el.armR = mk('p', b);
     var u = H.upper = mk('hu', b); el.head = mk('p', u); H.blinkEl = mk('p blink', el.head); el.torso = mk('p', u);
-    var LIM = [185, 0, 815, 1536], headAt = [0, 0];
-    Object.keys(R.parts).forEach(function (k) { var p = R.parts[k], at = cut(el[k], p.poly, p.pivot, Q, LIM); if (k === 'head') headAt = at; });
+    var headAt = cut(el.head, R.head.poly, R.head.pivot, Q, [185, 0, 815, 1536]);
+    // The head always comes from the approved image; an outfit only replaces the body pieces.
+    H.wear = function (o) {
+      var O = H.O = R.outfits[o]; H.outfit = o;
+      ['legs', 'armL', 'armR', 'torso'].forEach(function (k) { el[k].style.backgroundImage = 'url(' + O.img + ')'; cut(el[k], O.parts[k].poly, O.parts[k].pivot, Q, [150, 0, 870, 1536]); });
+      b.style.transformOrigin = (O.feet[0] * Q) + 'px ' + (O.feet[1] * Q) + 'px';
+    };
     var y = R.eyes; cut(H.blinkEl, [[y[0], y[1]], [y[2], y[1]], [y[2], y[3]], [y[0], y[3]]], null, Q);
     H.blinkEl.style.backgroundSize = ((y[2] - y[0]) * Q) + 'px ' + ((y[3] - y[1]) * Q) + 'px'; H.blinkEl.style.backgroundPosition = '0 0';   // the blink image is just the eye area
     H.blinkEl.style.left = ((y[0] - headAt[0]) * Q) + 'px'; H.blinkEl.style.top = ((y[1] - headAt[1]) * Q) + 'px';   // it sits inside the head piece
-    b.style.transformOrigin = (R.feet[0] * Q) + 'px ' + (R.feet[1] * Q) + 'px';
+    H.wear('work');
     H.hit = mk('hhit', charsLayer); H.hit.setAttribute('role', 'button'); H.hit.setAttribute('aria-label', name === 'woman' ? 'הדמות הראשונה' : 'הדמות השנייה');
     H.put = function (x, y, k, alpha) { H.x = H.tx = x; H.y = H.ty = y; H.k = H.tk = k; H.alpha = H.talpha = alpha; };
     H.go = function (x, y, k, alpha) { H.tx = x; H.ty = y; H.tk = k; H.talpha = alpha; };
@@ -423,8 +446,9 @@
       if (t > H.nextLook) { H.lookTarget = (Math.random() * 2 - 1) * 4; H.nextLook = t + 3 + Math.random() * 4; }
       H.look += ((H.lookHold !== null ? H.lookHold : H.lookTarget) - H.look) * Math.min(1, dt * 2.5);
       var headRot = H.look + Math.sin(ph * 0.9) * 0.7, sway = Math.sin(ph * 0.6) * 0.5, armSwing = Math.sin(ph * 1.75 - 0.8) * 1.4, jy = 0, sx = 1, sy = 1, lift = 0;
+      if (holdPose) H.jump = 0.33;   // debug: freeze mid-jump
       if (H.jump >= 0) {
-        H.jump += dt; var p = H.jump / 0.75;
+        if (!holdPose) H.jump += dt; var p = H.jump / 0.75;
         if (p >= 1) H.jump = -1;
         else if (p < 0.18) { var a = ease(p / 0.18); sy = 1 - 0.07 * a; sx = 1 + 0.05 * a; }
         else if (p < 0.72) { var q = (p - 0.18) / 0.54; jy = -150 * 4 * q * (1 - q); sy = 1 + 0.05 * Math.sin(q * Math.PI); sx = 1 - 0.03 * Math.sin(q * Math.PI); lift = Math.sin(q * Math.PI); headRot -= 3 * lift; }
@@ -432,12 +456,13 @@
       }
       var seen = H.alpha > 0.01 || H.talpha > 0; root.style.display = H.shadow.style.display = seen ? '' : 'none';   // an unseen character costs nothing
       if (!seen) return;
-      root.style.transform = 'translate(' + (H.x - R.feet[0] * H.k) + 'px,' + (H.y - R.feet[1] * H.k) + 'px) scale(' + (H.k / Q) + ')';
+      var O = H.O;
+      root.style.transform = 'translate(' + (H.x - O.feet[0] * H.k) + 'px,' + (H.y - O.feet[1] * H.k) + 'px) scale(' + (H.k / Q) + ')';
       root.style.opacity = H.alpha;
       b.style.transform = 'translateY(' + (jy * Q) + 'px) rotate(' + sway + 'deg) scale(' + sx + ',' + sy + ')';
       u.style.transform = 'translateY(' + (-4 * breath * Q) + 'px)';
       el.torso.style.transform = 'scale(' + (1 + 0.012 * breath) + ',' + (1 + 0.018 * breath) + ')';
-      el.head.style.transform = 'translateY(' + (-3 * breath * Q) + 'px) rotate(' + headRot + 'deg)';
+      el.head.style.transform = 'translate(' + (O.headShift[0] * Q) + 'px,' + ((O.headShift[1] - 3 * breath) * Q) + 'px) rotate(' + headRot + 'deg)';
       el.armL.style.transform = 'rotate(' + (armSwing + 34 * lift) + 'deg)'; el.armR.style.transform = 'rotate(' + (-armSwing - 34 * lift) + 'deg)';
       var sh = (1 + jy * H.k / 150) * (H.k / 0.37);
       H.shadow.style.transform = 'translate(' + H.x + 'px,' + (H.y + 6) + 'px) scale(' + sh + ')'; H.shadow.style.opacity = H.alpha * (0.5 + 0.5 * (1 + jy * H.k / 150));
@@ -637,7 +662,7 @@
   function show(id) { ['card1', 'card2', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }
   var kitchenReady = false;
-  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; $('hlogo').src = 'logo-s.webp'; }
+  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; ['woman-pj.webp', 'man-pj.webp'].forEach(function (u) { var i2 = new Image(); i2.src = u; }); $('hlogo').src = 'logo-s.webp'; }
   function screen(name) {
     $('splash').hidden = name !== 'welcome'; $('backdrop').hidden = name !== 'pick';
     $('kitchen').hidden = $('kitchenTop').hidden = name !== 'game';
@@ -670,8 +695,9 @@
       for (k in people) { people[k].put(0, 0, 0.3, 0); people[k].lookHold = null; }
       cs.mode = 'off';
     }
-    if (p === 'pick') { for (k in people) { var s2 = SPOT_PICK[k]; people[k].put(s2[0], s2[1], s2[2], 1); } hero.hop(); }
+    if (p === 'pick') { for (k in people) { var s2 = SPOT_PICK[k]; people[k].wear('work'); people[k].put(s2[0], s2[1], s2[2], 1); } hero.hop(); }
     if (p === 'start') {
+      hero.wear('pj');
       for (k in people) { if (k === chosen) people[k].put(SPOT_PLAY[0], SPOT_PLAY[1], SPOT_PLAY[2], 1); else people[k].put(0, 0, 0.3, 0); }
       cs.mode = 'off';
     }

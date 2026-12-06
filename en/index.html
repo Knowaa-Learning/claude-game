@@ -38,7 +38,7 @@
   .mote { position: absolute; width: 1.1em; height: 1.1em; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 232, 170, .75), rgba(255, 232, 170, 0)); opacity: 0; animation: mote 7s linear infinite; pointer-events: none; }
   @keyframes mote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(2.5em, -9em); opacity: 0; } }
   /* the start button is the painted button from the key art itself (cut out with soft edges), so it belongs to the picture */
-  #goStart { position: absolute; left: 50%; top: 62.7%; width: 69%; aspect-ratio: 720 / 190; margin: 0; padding: 0; border: 0; cursor: pointer; color: transparent; font-size: 1em; overflow: hidden;
+  #goStart { position: absolute; left: 50%; top: 66.8%; width: 69%; aspect-ratio: 720 / 190; margin: 0; padding: 0; border: 0; cursor: pointer; color: transparent; font-size: 1em; overflow: hidden;
              background: url(startbtn.jpg) center / 100% 100% no-repeat;
              -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
              -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect;
@@ -342,7 +342,7 @@
 
 <div id="splash">
   <div id="splashCol">
-    <div id="splashArt" role="img" aria-label="Me &amp; Claude, a learning designer's day"></div>
+    <div id="splashArt" role="img" aria-label="Me &amp; Claude, a day in the life of an instructional designer"></div>
     <div class="mote" style="left:18%;top:52%"></div><div class="mote" style="left:62%;top:60%;animation-delay:2.2s"></div><div class="mote" style="left:38%;top:74%;animation-delay:4.1s"></div><div class="mote" style="left:78%;top:44%;animation-delay:5.5s"></div>
     <button type="button" id="goStart">Start</button>
   </div>
@@ -369,7 +369,7 @@
     <div class="top">
       <img id="toast" data-src="note-mgr.webp" alt="Message from my manager: I've sent you all the materials for the manager training. The whole company is counting on you.">
       <div id="clock" aria-label="Time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span id="clockT" role="img" aria-label="07:30"></span></div>
-      <img id="hlogo" alt="Me &amp; Claude, a learning designer's day">
+      <img id="hlogo" alt="Me &amp; Claude, a day in the life of an instructional designer">
     </div>
     <div class="bottom">
       <div id="skills" aria-label="Skills">

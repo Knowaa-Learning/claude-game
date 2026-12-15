@@ -797,12 +797,12 @@ var TRK = (function () {
   // Wording that addresses the player follows the avatar they chose.
   var TEXT = {
     woman: { skill3: 'נגמרו הימים שצריך "לסדר" אחרי ה-AI\u200F. Claude לומד איך את חושבת, כותבת ועובדת, והתוצר כבר נשמע כמוך.',
-             story3: 'גם כשאני נעזרת ב-AI, הכול יוצא גנרי. זה לא נשמע כמוני.', todo3: 'למדי את Claude איך את עובדת: גררי אליו את הדברים שלך.', teach: 'למדי אותי איך את עובדת!', feed: 'גררי אליי משהו שלך',
+             story3: 'גם כשאני נעזרת ב-AI, הכול יוצא גנרי. זה לא נשמע כמוני.', todo3: 'למדי את Claude איך את עובדת: גררי אליו את הדברים שלך.', teach: 'למדי אותי איך את עובדת!', feed: 'גררי אליי משהו מהשולחן שלך',
              tap2: 'לחצי על המחשב', todo2: 'Claude מת לעזור. חברי אותו למחשב!', plugMe: 'חברי אותי!', please: 'בבקשה תני לי לעזור', pick: 'תבחרי, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה לפתח תכנית הכשרה למנהלים', ask2: 'מה התוצר שתפתחי?', toast: 'שלחתי לך משימה חדשה במייל. תסתכלי?',
              tapPhone: 'לחצי על הטלפון', catchMe: 'תפסי אותי!', drop: 'לכאן!', todo: 'תפסי את Claude וגררי אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקשי.' },
     man:   { skill3: 'נגמרו הימים שצריך "לסדר" אחרי ה-AI\u200F. Claude לומד איך אתה חושב, כותב ועובד, והתוצר כבר נשמע כמוך.',
-             story3: 'גם כשאני נעזר ב-AI, הכול יוצא גנרי. זה לא נשמע כמוני.', todo3: 'למד את Claude איך אתה עובד: גרור אליו את הדברים שלך.', teach: 'למד אותי איך אתה עובד!', feed: 'גרור אליי משהו שלך',
+             story3: 'גם כשאני נעזר ב-AI, הכול יוצא גנרי. זה לא נשמע כמוני.', todo3: 'למד את Claude איך אתה עובד: גרור אליו את הדברים שלך.', teach: 'למד אותי איך אתה עובד!', feed: 'גרור אליי משהו מהשולחן שלך',
              tap2: 'לחץ על המחשב', todo2: 'Claude מת לעזור. חבר אותו למחשב!', plugMe: 'חבר אותי!', please: 'בבקשה תן לי לעזור', pick: 'תבחר, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה לפתח תכנית הכשרה למנהלים', ask2: 'מה התוצר שתפתח?', toast: 'שלחתי לך משימה חדשה במייל. תסתכל?',
              tapPhone: 'לחץ על הטלפון', catchMe: 'תפוס אותי!', drop: 'לכאן!', todo: 'תפוס את Claude וגרור אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקש.' }
@@ -1129,11 +1129,18 @@ var TRK = (function () {
   function eatFrame(t, dt) {
     if (!G.top) return;
     eat.t += dt;
-    var near = 0;
+    var near = 0, left = [], nudge = -1, nq = 0;
+    // nobody is dragging for a few seconds: the things on the desk take turns giving a short little shake
+    if (G.phase === 'play' && !eat.held && eat.chew < 0 && G.idle > 4) {
+      OBJS.forEach(function (o, i) { if (o.mode === 'home') left.push(i); });
+      var beat = (G.idle - 4) / 1.5, part = (beat - Math.floor(beat)) * 1.5;
+      if (left.length && part < 0.55) { nudge = left[Math.floor(beat) % left.length]; nq = part / 0.55; }
+    }
     OBJS.forEach(function (o, i) {
       var u, lift = 0, k = o.k; o.t += dt;
       if (o.mode === 'home') {   // resting things are never quite still: a slow drift, each on its own beat
         o.x = o.home[0]; o.y = o.home[1] + Math.sin(t * 1.5 + i * 2.1) * 3; o.r = o.home[2] + Math.sin(t * 1.1 + i * 1.7) * 1.4; o.k = k = 1;
+        if (i === nudge) { var env = Math.sin(nq * Math.PI); o.r += Math.sin(nq * Math.PI * 8) * 7 * env; o.k = k = 1 + 0.06 * env; }
       }
       else if (o.mode === 'held') {   // follows the finger and leans into the direction it is being pulled
         var nx = o.x + (o.tx - o.x) * Math.min(1, dt * 22), ny = o.y + (o.ty - o.y) * Math.min(1, dt * 22);
@@ -1170,7 +1177,7 @@ var TRK = (function () {
     eatPose(forcePose ? +forcePose[1] : pose);
     if (eat.sayT > 0) eat.sayT -= dt;
     var playing = G.phase === 'play' && !eat.held && eat.chew < 0;
-    var txt = eat.sayT > 0 ? eat.say : (playing && !eat.count && eat.t > 0.6 && eat.t < 5.5) ? T.teach : (playing && (G.idle > 3.5 || /tips/.test(qs))) ? T.feed : '';
+    var txt = eat.sayT > 0 ? eat.say : (playing && ((!eat.count && eat.t > 0.6) || G.idle > 3.5 || /tips/.test(qs))) ? T.feed : '';   // his first words say what to do, and stay until something is picked up
     if (txt) { if (eatSay.textContent !== txt) eatSay.textContent = txt; eatSay.classList.add('on'); } else eatSay.classList.remove('on');
   }
 

@@ -22,6 +22,15 @@
   body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   button { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
+  /* Desktop only (see the first script in <body>): this page becomes a phone-shaped frame around an iframe of itself, so the game runs at a
+     phone's size and behaves exactly as on a phone. Phones never get the "shell" class, so none of this touches them. */
+  html.shell, html.shell body { background: #16323d; }
+  html.shell body > *:not(#shell):not(script) { display: none !important; }
+  #shell { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #2a5b6b, #16323d 72%); }
+  #shell .phone { position: relative; height: min(860px, calc(100vh - 36px)); aspect-ratio: 390 / 844; box-sizing: border-box; padding: 11px; border-radius: 52px; background: #17171c;
+                  box-shadow: 0 0 0 2px #33333c, 0 28px 60px rgba(0, 0, 0, .5); }
+  #shell iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 41px; background: #fdf0e2; }
+  #shell .phone::before { content: ""; position: absolute; left: 50%; top: 19px; width: 26%; height: 22px; margin-left: -13%; border-radius: 12px; background: #17171c; z-index: 1; pointer-events: none; }
 
   #view { position: fixed; inset: 0; overflow: hidden; direction: ltr; }
   #stage { position: absolute; left: 0; top: 0; width: 1024px; height: 1536px; transform-origin: 0 0; }
@@ -364,6 +373,20 @@
 </style>
 </head>
 <body>
+<script>
+// Desktop only: show the game inside a phone-shaped frame. The frame holds an iframe of this same page, sized like a phone, so everything
+// inside runs through exactly the code path a phone uses. A touch device (coarse pointer) returns on the first test and is never affected.
+(function () {
+  var q = location.search;
+  var desktop = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 700 && window.innerHeight >= 480;
+  if (!desktop || window.self !== window.top || /[?&](embed|noframe)\b/.test(q)) return;
+  window.__shell = true; document.documentElement.className += ' shell';
+  var shell = document.createElement('div'), phone = document.createElement('div'), frame = document.createElement('iframe');
+  shell.id = 'shell'; phone.className = 'phone'; frame.title = document.title; frame.allow = 'autoplay';
+  frame.src = location.pathname + (q ? q + '&' : '?') + 'embed=1' + location.hash;
+  phone.appendChild(frame); shell.appendChild(phone); document.body.appendChild(shell);
+})();
+</script>
 <button id="sfxBtn" type="button" aria-label="השתקת צלילים" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="currentColor"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <div id="backdrop" hidden></div>
 <div id="view">
@@ -576,6 +599,7 @@ var SFX = (function () {
   return { play: play };
 })();
 (function () {
+  if (window.__shell) return;   // on desktop this page is only the frame; the game runs in the iframe inside it
   var qs = location.search + location.hash;
   var $ = function (id) { return document.getElementById(id); };
   function poly(points) { return 'polygon(' + points.map(function (q) { return q[0] + 'px ' + q[1] + 'px'; }).join(',') + ')'; }
@@ -855,6 +879,10 @@ var SFX = (function () {
     cs.mode = 'fall'; cs.t = 0; cs.fall = 0; cs.ground = Math.min(1150, Math.max(cs.py + 60, 930)); halo.style.opacity = .45;
   }
   crit.addEventListener('pointerup', letGo); crit.addEventListener('pointercancel', letGo);
+  // Grabbing him moves him to the top layer, and that re-parenting drops the pointer capture. A finger keeps reporting to him anyway;
+  // a mouse then reports only while it is over him, so the drag stuttered on desktop. The window hears every move, wherever the cursor is.
+  window.addEventListener('pointermove', function (ev) { if (cs.mode === 'held') { var q = toStage(ev); cs.tx = q[0]; cs.ty = q[1]; } });
+  window.addEventListener('pointerup', letGo); window.addEventListener('pointercancel', letGo);
 
   function critFrame(t, dt) {
     var S = cs.spot;

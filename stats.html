@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game analytics</title>
+<style>
+  :root { --bg:#f6f7f8; --card:#fff; --ink:#15202b; --mute:#5d6b78; --line:#e3e7eb; --bar:#1f7a8c; --bar2:#bfe0e6; --warn:#a4460f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10161c; --card:#18212a; --ink:#eef2f5; --mute:#9aa8b5; --line:#2a3642; --bar:#4fb3c6; --bar2:#234a53; --warn:#f0a36b; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { font-size:22px; margin:0; } h2 { font-size:15px; margin:0 0 12px; }
+  .top { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--card); }
+  .seg button { border:0; background:none; color:var(--mute); padding:7px 12px; font:inherit; cursor:pointer; }
+  .seg button.on { background:var(--bar); color:#fff; }
+  .mute { color:var(--mute); font-size:13px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:12px; }
+  .tile, .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .tile b { display:block; font-size:28px; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .tile span { color:var(--mute); font-size:13px; }
+  .card { margin-bottom:12px; min-width:0; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:12px; }
+  .frow { display:grid; grid-template-columns:150px 1fr 150px; gap:10px; align-items:center; padding:4px 0; }
+  .frow .lab { font-size:13.5px; } .frow .val { font-size:13px; color:var(--mute); text-align:right; font-variant-numeric:tabular-nums; }
+  .frow .val b { color:var(--ink); }
+  .track { background:var(--bar2); border-radius:4px; height:18px; overflow:hidden; }
+  .fill { background:var(--bar); height:100%; border-radius:4px; min-width:2px; }
+  .frow.sep { margin-top:10px; padding-top:12px; border-top:1px dashed var(--line); }
+  .days { display:flex; align-items:flex-end; gap:2px; height:120px; border-bottom:1px solid var(--line); }
+  .days div { flex:1; background:var(--bar); border-radius:4px 4px 0 0; min-height:1px; position:relative; }
+  .days div:hover { opacity:.75; }
+  .days div:hover::after { content:attr(data-tip); position:absolute; bottom:100%; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:3px 7px; border-radius:6px; font-size:12px; white-space:nowrap; margin-bottom:4px; z-index:2; }
+  .axis { display:flex; justify-content:space-between; color:var(--mute); font-size:12px; margin-top:4px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--mute); font-weight:500; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  #gate { max-width:360px; margin:12vh auto 0; }
+  #gate input { width:100%; padding:10px 12px; font:inherit; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); margin:10px 0; }
+  #gate button, .btn { padding:9px 16px; border:0; border-radius:8px; background:var(--bar); color:#fff; font:inherit; cursor:pointer; }
+  .err { color:var(--warn); font-size:13.5px; min-height:1.4em; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div id="gate" class="card" hidden>
+    <h1 id="gTitle">Game analytics</h1>
+    <p class="mute" id="gText"></p>
+    <form id="gForm">
+      <input type="password" id="gPass" autocomplete="current-password" placeholder="Password" required minlength="8">
+      <input type="password" id="gPass2" autocomplete="new-password" placeholder="Repeat password" hidden minlength="8">
+      <div class="err" id="gErr"></div>
+      <button type="submit" id="gBtn">Open</button>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <div class="top">
+      <div><h1>אני וקלוד · game analytics</h1><div class="mute" id="when"></div></div>
+      <div>
+        <span class="seg" id="range"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="0" class="on">All time</button></span>
+        <button class="btn" id="reload" style="margin-left:8px">Refresh</button>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card"><h2>How far players got <span class="mute">(unique visitors reaching each step)</span></h2><div id="funnel"></div></div>
+    <div class="two">
+      <div class="card"><h2>Where the ones who didn't finish stopped</h2><div class="scroll"><table id="stops"></table></div></div>
+      <div class="card"><h2>Visitors per day</h2><div class="days" id="days"></div><div class="axis" id="daysAxis"></div></div>
+    </div>
+    <div class="two">
+      <div class="card"><h2>Phone or desktop</h2><div class="scroll"><table id="devs"></table></div></div>
+      <div class="card"><h2>Where they came from</h2><div class="scroll"><table id="srcs"></table></div></div>
+    </div>
+    <div class="card"><h2>Latest visitors <span class="mute">(anonymous; one row per browser)</span></h2><div class="scroll"><table id="people"></table></div></div>
+    <p class="mute">Counts are anonymous: a random id per browser, no names. The same person on two devices counts twice. Test visits from debug links are not recorded.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var URL0 = 'https://juyhumpztvupcsjgjvaz.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_5l-E8Rgkd4eHbknd9PhkoA_RtJC1AXy';
+  var STEPS = [['visit', 'Opened the game'], ['start', 'Pressed start'], ['s1_play', 'Scene 1: began'], ['s1_solved', 'Scene 1: solved'], ['s2_play', 'Scene 2: began'], ['s2_solved', 'Scene 2: solved'], ['s3_play', 'Scene 3: began'], ['s3_solved', 'Scene 3: solved'], ['finish', 'Reached the ending']];
+  var CLICKS = [['click_contact', 'Clicked "leave details"'], ['click_share', 'Clicked WhatsApp share']];
+  var $ = function (id) { return document.getElementById(id); };
+  var rows = [], days = 0, pass = '';
+  function rpc(fn, body) {
+    return fetch(URL0 + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(body || {}) })
+      .then(function (r) { if (!r.ok) throw new Error('Server answered ' + r.status); return r.json(); });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; }
+  function dayKey(t) { var d = new Date(t * 1000); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function table(el, head, body) {
+    el.innerHTML = '<tr>' + head.map(function (h, i) { return '<th' + (i && h[1] ? ' class="n"' : '') + '>' + esc(h[0]) + '</th>'; }).join('') + '</tr>' +
+      (body.length ? body.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (head[i][1] ? ' class="n"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '" class="mute">No data yet</td></tr>');
+  }
+
+  function render() {
+    var now = Date.now() / 1000, from = 0;
+    if (days === 1) { var d0 = new Date(); d0.setHours(0, 0, 0, 0); from = d0 / 1000; } else if (days) from = now - days * 86400;
+    var ev = rows.filter(function (r) { return r[0] >= from && r[7] !== 'setup-test'; });
+    var V = {}, sessions = {};
+    ev.forEach(function (r) {
+      var v = V[r[1]] || (V[r[1]] = { id: r[1], first: r[0], last: r[0], steps: {}, device: r[5], src: r[7] || r[6] || 'direct', fin: null });
+      v.steps[r[3]] = 1; v.last = Math.max(v.last, r[0]); sessions[r[2]] = 1;
+      if (r[3] === 'finish' && (v.fin == null || r[4] < v.fin)) v.fin = r[4];
+    });
+    var list = Object.keys(V).map(function (k) { return V[k]; });
+    var n = list.length, count = function (s) { return list.filter(function (v) { return v.steps[s]; }).length; };
+    var started = count('start'), fin = count('finish'), times = list.filter(function (v) { return v.fin != null; }).map(function (v) { return v.fin; }).sort(function (a, b) { return a - b; });
+    var med = times.length ? times[Math.floor(times.length / 2)] : null;
+    $('tiles').innerHTML = [[Object.keys(sessions).length, 'Visits'], [n, 'Unique visitors'], [started, 'Started playing'], [fin, 'Finished'], [pct(fin, n), 'Finish rate'], [med == null ? '–' : Math.floor(med / 60) + ':' + ('0' + med % 60).slice(-2), 'Median time to finish'], [count('click_contact'), 'Clicked "leave details"'], [count('click_share'), 'Clicked share']]
+      .map(function (t) { return '<div class="tile"><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></div>'; }).join('');
+
+    var prev = n;
+    $('funnel').innerHTML = STEPS.concat(CLICKS).map(function (s, i) {
+      var c = count(s[0]), click = i >= STEPS.length, drop = !click && i && prev ? ' · −' + (prev - c) : '';
+      var h = '<div class="frow' + (i === STEPS.length ? ' sep' : '') + '" title="' + esc(s[1] + ': ' + c + ' of ' + n + ' visitors') + '"><div class="lab">' + esc(s[1]) + '</div><div class="track"><div class="fill" style="width:' + (n ? c / n * 100 : 0) + '%"></div></div><div class="val"><b>' + c + '</b> · ' + pct(c, n) + esc(drop) + '</div></div>';
+      if (!click) prev = c; return h;
+    }).join('');
+
+    var stops = STEPS.map(function (s) { return [s[1], 0]; });
+    list.forEach(function (v) { if (v.steps.finish) return; var last = 0; STEPS.forEach(function (s, i) { if (v.steps[s[0]]) last = i; }); stops[last][1]++; });
+    var notFin = n - fin;
+    table($('stops'), [['Last step reached'], ['Visitors', 1], ['Share', 1]], stops.slice(0, -1).filter(function (s) { return s[1]; }).map(function (s) { return [s[0], s[1], pct(s[1], notFin)]; }));
+
+    function group(key) { var g = {}; list.forEach(function (v) { var k = key(v); g[k] = g[k] || [0, 0]; g[k][0]++; if (v.steps.finish) g[k][1]++; }); return Object.keys(g).map(function (k) { return [k, g[k][0], g[k][1], pct(g[k][1], g[k][0])]; }).sort(function (a, b) { return b[1] - a[1]; }); }
+    table($('devs'), [['Device'], ['Visitors', 1], ['Finished', 1], ['Rate', 1]], group(function (v) { return v.device || 'unknown'; }));
+    table($('srcs'), [['Source'], ['Visitors', 1], ['Finished', 1], ['Rate', 1]], group(function (v) { return v.src; }).slice(0, 12));
+
+    var per = {}; list.forEach(function (v) { var k = dayKey(v.first); per[k] = (per[k] || 0) + 1; });
+    var keys = [], span = days || Math.min(60, Math.max(7, Math.ceil((now - (list.length ? Math.min.apply(null, list.map(function (v) { return v.first; })) : now)) / 86400) + 1));
+    for (var i = span - 1; i >= 0; i--) keys.push(dayKey(now - i * 86400));
+    var max = Math.max.apply(null, keys.map(function (k) { return per[k] || 0; }).concat([1]));
+    $('days').innerHTML = keys.map(function (k) { var c = per[k] || 0; return '<div style="height:' + c / max * 100 + '%" data-tip="' + k + ': ' + c + '"></div>'; }).join('');
+    $('daysAxis').innerHTML = '<span>' + keys[0] + '</span><span>most in a day: ' + max + '</span><span>' + keys[keys.length - 1] + '</span>';
+
+    table($('people'), [['Visitor'], ['Last seen'], ['Device'], ['Source'], ['Got to'], ['Clicked']], list.sort(function (a, b) { return b.last - a.last; }).slice(0, 100).map(function (v) {
+      var last = STEPS[0][1]; STEPS.forEach(function (s) { if (v.steps[s[0]]) last = s[1]; });
+      return [v.id.slice(0, 6), new Date(v.last * 1000).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }), v.device || '', v.src, last, [v.steps.click_contact ? 'details' : '', v.steps.click_share ? 'share' : ''].filter(Boolean).join(', ') || '–'];
+    }));
+    $('when').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB') + ' · ' + ev.length + ' events';
+  }
+
+  function load() {
+    return rpc('stats', { p: pass }).then(function (d) {
+      if (d === null) throw new Error('Wrong password');
+      rows = d; try { sessionStorage.setItem('sp', pass); } catch (e) {}
+      $('gate').hidden = true; $('app').hidden = false; render();
+    });
+  }
+  $('range').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; days = +b.dataset.d; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); }); render(); });
+  $('reload').addEventListener('click', function () { load().catch(function (e) { alertErr(e); }); });
+  function alertErr(e) { $('when').textContent = 'Could not refresh: ' + e.message; }
+
+  window.__statsTest = function (d) { rows = d; $('gate').hidden = true; $('app').hidden = false; render(); };   // for checking the layout with sample rows; reads nothing
+  var setting = false;
+  $('gForm').addEventListener('submit', function (e) {
+    e.preventDefault(); $('gErr').textContent = ''; pass = $('gPass').value;
+    var go = setting
+      ? (pass !== $('gPass2').value ? Promise.reject(new Error('The two passwords do not match')) : rpc('stats_set_pass', { p: pass }).then(function (ok) { if (!ok) throw new Error('A password was already set, or this one is shorter than 8 characters'); }))
+      : Promise.resolve();
+    $('gBtn').disabled = true;
+    go.then(load).catch(function (err) { $('gErr').textContent = err.message; }).then(function () { $('gBtn').disabled = false; });
+  });
+  function gate(has) {
+    setting = !has; $('gate').hidden = false; $('gPass2').hidden = has;
+    $('gText').textContent = has ? 'Enter the password to see the numbers.' : 'First visit: choose a password for this page (at least 8 characters). You will need it every time.';
+    $('gBtn').textContent = has ? 'Open' : 'Set password and open';
+    $('gPass').autocomplete = has ? 'current-password' : 'new-password';
+  }
+  try { pass = sessionStorage.getItem('sp') || ''; } catch (e) {}
+  (pass ? load().catch(function () { return rpc('stats_has_pass').then(gate); }) : rpc('stats_has_pass').then(gate))
+    .catch(function (e) { gate(true); $('gErr').textContent = 'Could not reach the database: ' + e.message; });
+})();
+</script>
+</body>
+</html>

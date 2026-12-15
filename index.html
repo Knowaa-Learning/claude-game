@@ -598,6 +598,39 @@ var SFX = (function () {
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('button, a, .btn'); if (t && t.id !== 'sfxBtn') play('tap'); }, true);
   return { play: play };
 })();
+/* Anonymous usage counts. No names, no personal details: a random id per browser so repeat visits count once.
+   Does nothing until TRK_URL and TRK_KEY are filled in, and can never break the game (every call is wrapped). */
+var TRK = (function () {
+  var TRK_URL = 'https://juyhumpztvupcsjgjvaz.supabase.co/rest/v1/events', TRK_KEY = 'sb_publishable_5l-E8Rgkd4eHbknd9PhkoA_RtJC1AXy';
+  var q = location.search, seen = {}, t0 = Date.now(), off = false, vid = '', sid = '';
+  function rid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+  try {
+    off = !TRK_URL || !!window.__shell || /^(localhost|127\.|\[::1\])/.test(location.host) || /[?&](scene|phase|hold|debug|pose|peek|notrack)\b/.test(q) || localStorage.getItem('notrack') === '1';
+    vid = localStorage.getItem('vid'); if (!vid) { vid = rid(); localStorage.setItem('vid', vid); }
+  } catch (e) { vid = vid || 'x' + rid(); }
+  sid = rid();
+  var dev = /[?&]embed\b/.test(q) ? 'desktop' : (window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'mobile' : 'desktop');
+  var ref = ''; try { var r = /[?&]embed\b/.test(q) ? '' : document.referrer; ref = r ? new URL(r).hostname : ''; } catch (e) {}
+  var src = ''; try { src = (new URLSearchParams(q).get('s') || new URLSearchParams(q).get('utm_source') || '').slice(0, 40); } catch (e) {}
+  function ev(name, extra) {
+    try {
+      if (off || seen[name]) return; seen[name] = 1;
+      fetch(TRK_URL, { method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'apikey': TRK_KEY, 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ visitor: vid, session: sid, name: name, secs: Math.round((Date.now() - t0) / 1000), device: dev, ref: ref, src: src, extra: extra || null })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  var STEP = { welcome: 'visit', pick: 'start', play: 'play', solved: 'solved', end: 'finish' };
+  function phase(scene, p) { var k = STEP[p]; if (!k) return; ev(k === 'play' || k === 'solved' ? 's' + scene + '_' + k : k); }
+  try {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a.cta'); if (!a) return;
+      ev(a.id === 'goShare' ? 'click_share' : 'click_contact');
+    }, true);
+  } catch (e) {}
+  return { ev: ev, phase: phase };
+})();
 (function () {
   if (window.__shell) return;   // on desktop this page is only the frame; the game runs in the iframe inside it
   var qs = location.search + location.hash;
@@ -1193,6 +1226,7 @@ var SFX = (function () {
   }
   function setPhase(p) {
     G.phase = p; G.t = 0; G.idle = 0; G.cs = 0;
+    TRK.phase(G.scene, p);
     if (p !== 'start' && p !== 'roll' && p !== 'slide') clockShow(false);
     if (p === 'welcome' || p === 'start' || p === 'slide') { cable.mode = 'off'; beg.on = false; }
     G.top = G.scene === 3 && (p === 'play' || p === 'solved' || p === 'card2' || p === 'end');   // scene 3 switches to the desk seen from above for the game itself

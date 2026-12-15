@@ -136,6 +136,53 @@
   #plugHit { left: 0; top: 0; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; touch-action: none; cursor: grab; }
   #monHit { left: 690px; top: 715px; width: 285px; height: 250px; cursor: pointer; }
 
+  /* scene 3: the same office from the front (the character stands behind the desk), then the desk from above */
+  #desk3, #desk3front, #desk3top { left: 0; top: 0; width: 1024px; height: 1536px; background: url(office2.webp) 0 0 / 1024px 1536px no-repeat; }
+  #desk3front { clip-path: polygon(0 1024px, 770px 1024px, 770px 700px, 1024px 700px, 1024px 1536px, 0 1536px); pointer-events: none; }   /* desk and monitor again, in front of the character */
+  #desk3chair { left: 0; top: 0; width: 0; height: 0; pointer-events: none; }   /* the chair behind the character: between the room and the character */
+  #desk3chair img { position: absolute; max-width: none; left: 100px; top: 452px; width: 660px; height: auto; }
+  #desk3top { background-image: url(desk-top.webp); overflow: hidden; }
+  #desk3top > * { position: absolute; }
+  .ob { left: 0; top: 0; width: 0; height: 0; will-change: transform; touch-action: none; cursor: grab; }
+  .ob i { position: absolute; background: url(objs.webp) 0 0 / 400% 100% no-repeat; filter: drop-shadow(0 10px 8px rgba(84, 42, 10, .28)); }
+  .ob u { position: absolute; left: -160px; top: -160px; width: 320px; height: 320px; }
+  #eater { left: 512px; top: 1536px; width: 0; height: 0; pointer-events: none; will-change: transform; transform-origin: 0 0; }
+  .pz { position: absolute; left: -421px; top: -539px; width: 850px; height: 539px; background: url(eat.webp) 0 0 / 400% 100% no-repeat; opacity: 0; transition: opacity 0s .11s; }   /* four poses, all cut with the same crop */
+  .pz.on { opacity: 1; z-index: 1; transition: opacity .11s; }   /* the new pose fades in on top; the old one leaves only once it is covered, so there is never a see-through moment */
+  .acc { z-index: 2; }
+  /* The same pose again, painted wearing everything. It lies exactly over the plain pose and is masked down to the areas of the things he has eaten. */
+  .pa { position: absolute; left: -421px; top: -635px; width: 850px; height: 635px; background-size: 100% 100%; background-repeat: no-repeat; opacity: 0; transition: opacity 0s .11s;
+        -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  .pa.on { opacity: 1; z-index: 3; transition: opacity .11s; }
+  .acc { position: absolute; width: 0; height: 0; opacity: 0; transform: scale(.2); transition: opacity .2s, transform .4s cubic-bezier(.3, 1.8, .5, 1); }   /* what he keeps from each thing he ate */
+  .acc.on { opacity: 1; transform: none; }
+  .acc { display: none; }   /* switched off for now: pasted-on accessories looked stuck on. They return painted onto him, revealed region by region. */
+  .acc i { position: absolute; background: url(acc.webp) 0 0 / 400% 100% no-repeat; }
+  #eatSay { left: 512px; top: 1045px; width: max-content; max-width: 780px; box-sizing: border-box; padding: 14px 30px 16px; background: var(--card); border: 5px solid var(--ink); border-radius: 36px; font: 800 38px/1.25 var(--font); color: var(--ink);
+            text-align: center; direction: rtl; box-shadow: 0 8px 0 var(--shade); opacity: 0; transform: translate(-50%, -100%) scale(.5); transform-origin: 50% 100%; transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; z-index: 6; }
+  #eatSay.on { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  #eatSay::after { content: ""; position: absolute; left: 50%; bottom: -17px; width: 24px; height: 24px; margin-left: -12px; background: var(--card); border: solid var(--ink); border-width: 0 5px 5px 0; transform: rotate(45deg); }
+
+  .gcard.ad { max-width: 23em; padding: 1.1em 1.2em 1.1em; }
+  .ad .kick { display: inline-block; font-size: .78em; font-weight: 800; color: #fff; background: var(--ink); border-radius: 1em; padding: .18em .85em .22em; }
+  .ad h2 { font-size: 2.3em; line-height: .95; margin: .3em 0 .2em; color: var(--accent); text-shadow: .03em .03em 0 var(--ink); }
+  .ad .sub { color: var(--ink); font-weight: 500; }
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: .35em; margin: .2em 0 .75em; }
+  .facts span { font-size: .8em; font-weight: 700; color: var(--ink); background: #fff; border: .12em solid #f3cba1; border-radius: 1em; padding: .2em .7em; }
+  .ad .four { display: flex; align-items: center; gap: .6em; margin: 0 0 .8em; padding: .5em .7em; background: rgba(255, 255, 255, .6); border-radius: 1em; text-align: right; font-size: .9em; font-weight: 700; color: var(--ink); }
+  .ad .four i { flex: none; width: 2.4em; height: 2.4em; background: url(ui-lock.webp) center / contain no-repeat; }
+  .cta { display: block; box-sizing: border-box; width: 100%; margin: 0 0 .5em; padding: .62em 1em .7em; border: .14em solid var(--ink); border-radius: 2em; background: var(--accent); color: #fff; font-weight: 800; font-size: 1.12em; line-height: 1.2;
+         text-decoration: none; box-shadow: 0 .22em 0 var(--ink); pointer-events: auto; transition: transform .08s; }
+  .cta:active { transform: translateY(.15em); box-shadow: 0 .07em 0 var(--ink); }
+  .cta:focus-visible { outline: .14em solid var(--ink); outline-offset: .15em; }
+  .cta.wa { display: flex; align-items: center; justify-content: center; gap: .45em; background: #25a35a; }
+  .cta.wa svg { width: 1.2em; height: 1.2em; fill: #fff; }
+
+  #gada { position: absolute; right: .7em; top: 1.1em; width: 4.3em; height: auto; fill: currentColor; pointer-events: none; }
+  #dbg { position: fixed; left: 8px; bottom: 8px; direction: ltr; font: 12px/1.4 ui-monospace, monospace; color: var(--ink); background: rgba(255, 255, 255, .75); padding: 6px 8px; border-radius: 6px; white-space: pre; }
+  @media (prefers-reduced-motion: reduce) { #halo i, .tip.on { animation: none; } }
+  /* sound toggle */
+
   /* small hint bubbles that appear only after a few idle seconds */
   .tip { padding: 12px 26px 14px; background: var(--card); border: 5px solid var(--ink); border-radius: 36px; font: 800 40px/1.2 var(--font); color: var(--ink); white-space: nowrap; direction: rtl;
          box-shadow: 0 8px 0 var(--shade); opacity: 0; transform: scale(.5); transition: opacity .22s, transform .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
@@ -198,7 +245,7 @@
          background: var(--art) center / 100% 100% no-repeat; color: transparent; font-size: 1em; white-space: nowrap; transition: transform .08s; }
   .btn:active { transform: scale(.95); }
   .btn:focus-visible { outline: .14em solid var(--ink); outline-offset: .1em; border-radius: 2em; }
-  #go1, #go1b { --art: url(btn-go.webp); --ar: 4.1; } #go2, #go2b { --art: url(btn-next.webp); --ar: 4.07; } #go3 { --art: url(btn-again.webp); --ar: 4.18; }
+  #go1, #go1b, #go1c { --art: url(btn-go.webp); --ar: 4.1; } #go2, #go2b, #go2c { --art: url(btn-next.webp); --ar: 4.07; } #go3 { --art: url(btn-again.webp); --ar: 4.18; }
   #goPlay { --art: url(btn-work.webp); --ar: 4.29; height: 3.3em; } #goRandom { --art: url(btn-random.webp); --ar: 4.1; height: 2.7em; }
   .row { display: flex; justify-content: center; align-items: center; gap: .6em; flex-wrap: wrap; }
 
@@ -213,10 +260,10 @@
   #clock svg { display: none; }
   #clockT { position: absolute; left: 30%; right: 5%; top: 40%; bottom: 10%; display: flex; align-items: center; justify-content: center; gap: .07em; font-size: .92em; }
   .dg { display: block; flex: none; height: 1em; background: url(ui-digits.webp) no-repeat; background-size: auto 100%; }
-  #skills { position: relative; display: inline-block; width: 15.5em; aspect-ratio: 585 / 170; background: url(ui-tray.webp) center / 100% 100% no-repeat; }
-  .slot { position: absolute; top: 49%; width: 16.5%; aspect-ratio: 1; transform: translate(-50%, -50%); background: url(ui-lock.webp) center / contain no-repeat; opacity: .5; }
-  .slot[data-n="1"] { left: 84.1%; } .slot[data-n="2"] { left: 61.5%; } .slot[data-n="3"] { left: 39%; } .slot[data-n="4"] { left: 16.4%; }
-  .slot.on { opacity: 1; width: 19%; animation: unlock .6s cubic-bezier(.3, 1.6, .5, 1); }
+  #skills { transition: opacity .3s; position: relative; display: inline-block; width: 12em; aspect-ratio: 454 / 170; background: url(ui-tray3.webp) center / 100% 100% no-repeat; }
+  .slot { position: absolute; top: 49%; width: 21.3%; aspect-ratio: 1; transform: translate(-50%, -50%); background: url(ui-lock.webp) center / contain no-repeat; opacity: .5; }
+  .slot[data-n="1"] { left: 79.1%; } .slot[data-n="2"] { left: 50.2%; } .slot[data-n="3"] { left: 21.4%; }
+  .slot.on { opacity: 1; width: 24.5%; animation: unlock .6s cubic-bezier(.3, 1.6, .5, 1); }
   .slot.on[data-n="1"] { background-image: url(ui-skill-1.webp); } .slot.on[data-n="2"] { background-image: url(ui-skill-2.webp); }
   .slot.on[data-n="3"] { background-image: url(ui-skill-3.webp); } .slot.on[data-n="4"] { background-image: url(ui-skill-4.webp); }
   @keyframes unlock { 0% { transform: translate(-50%, -50%) scale(.3) rotate(-40deg); } 100% { transform: translate(-50%, -50%); } }
@@ -270,6 +317,31 @@
   #tilesB { transition: opacity .45s; } #tilesB.dimmed { opacity: .32; }
   #evo2 { position: absolute; left: 50%; bottom: -1.9em; width: 14.85em; height: 17.82em; margin: 0 0 0 -7.42em; background: url(evo2.webp) 0 0 / 600% 500% no-repeat; pointer-events: none; opacity: 0; transition: opacity .25s; }
   #evo2.on { opacity: 1; }
+  /* scene 3 popup: a painted card. First its empty screen with an AI generator's progress bar, then the finished (generic) slide and the text. */
+  .pcard { position: relative; width: 100%; max-width: 23.5em; aspect-ratio: 1185 / 1327; pointer-events: auto; animation: pcardin .3s cubic-bezier(.3, 1.4, .5, 1); }
+  @keyframes pcardin { from { transform: scale(.7); opacity: 0; } }
+  .pcard img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* While "generating", the finished card is there underneath: its screen is covered with a blank screen and its text with the card's own colour.
+     Both covers are measured on the image, so the reveal is a fade with nothing shifting. */
+  .pcard .scr { position: absolute; inset: 0; background: #f5f4f1; transition: opacity .5s;
+                clip-path: polygon(12.8% 8.7%, 77% 11.1%, 77.9% 11.9%, 80.1% 40.6%, 79.3% 41.5%, 14.2% 41.8%, 13.4% 41%, 11.9% 9.6%); }
+  .pcard .cover { position: absolute; left: 7%; top: 54.5%; width: 86%; height: 25%; background: #f9dec4; box-shadow: 0 0 .4em .5em #f9dec4; transition: opacity .5s; }
+  .pcard.done .scr, .pcard.done .cover { opacity: 0; }
+  .gen { position: absolute; left: 15%; top: 12.5%; width: 62%; height: 26%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4em; transform: rotate(1.6deg); direction: rtl; transition: opacity .3s; }
+  .pcard.done .gen { opacity: 0; }
+  .gen i { font-style: normal; font-size: 1.8em; line-height: 1; color: #7b5cff; text-shadow: 0 0 .5em rgba(123, 92, 255, .7); animation: spin 2.4s linear infinite; }
+  .gen b { font-weight: 800; font-size: 1.05em; background: linear-gradient(90deg, #7b5cff, #3aa0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .gen u { width: 80%; height: .75em; border-radius: 1em; background: #e7e3f7; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(123, 92, 255, .25); }
+  .gen u::before { content: ""; display: block; width: 0; height: 100%; border-radius: 1em; background: linear-gradient(90deg, #7b5cff, #3aa0ff, #25c7f0); box-shadow: 0 0 .6em rgba(58, 160, 255, .8); }
+  .pcard.run .gen u::before { animation: genbar 3s cubic-bezier(.3, .1, .4, 1) forwards; }
+  @keyframes genbar { 60% { width: 72%; } 80% { width: 78%; } 100% { width: 100%; } }
+  .gen small { font-size: .8em; font-weight: 700; color: #7b5cff; direction: ltr; }
+  .pcard .btn { position: absolute; left: 50%; top: 88%; margin: -1.5em 0 0 -6.15em; opacity: 0; pointer-events: none; transition: opacity .4s .3s; }   /* in the space left for it at the bottom of the card */
+  .pcard.done .btn { opacity: 1; pointer-events: auto; }
+  #mon3Hit { left: 790px; top: 690px; width: 234px; height: 430px; cursor: pointer; }
+  .hero3 { position: relative; z-index: 2; width: 9.75em; height: 17em; margin: -10.6em auto -1.75em; background: url(evo3.webp?v=2) 0 0 / 600% 500% no-repeat; pointer-events: none; }   /* his next evolution, 30 frames, standing on the ribbon */
+  #card2c .skill i { background-image: url(ui-skill-3.webp); }
+  #card2c .skill { font-size: 1em; white-space: nowrap; padding-left: .8em; }   /* a longer name: one line, never a lone word underneath */
   .say { display: inline-block; margin: 0 auto .6em; padding: .3em .95em .4em; background: #fff; border: .16em solid var(--ink); border-radius: 1.3em; font-weight: 800; font-size: 1.2em; color: var(--ink);
          box-shadow: 0 .2em 0 var(--shade); opacity: 0; transform: scale(.5); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
   .said .say { opacity: 1; transform: none; }
@@ -286,9 +358,13 @@
   #gada { position: absolute; right: .7em; top: 1.1em; width: 4.3em; height: auto; fill: currentColor; pointer-events: none; }
   #dbg { position: fixed; left: 8px; bottom: 8px; direction: ltr; font: 12px/1.4 ui-monospace, monospace; color: var(--ink); background: rgba(255, 255, 255, .75); padding: 6px 8px; border-radius: 6px; white-space: pre; }
   @media (prefers-reduced-motion: reduce) { #halo i, .tip.on { animation: none; } }
+  #sfxBtn { position: fixed; z-index: 60; top: max(10px, env(safe-area-inset-top)); left: 10px; width: 42px; height: 42px; border-radius: 50%; border: 3px solid #3a2a1c; background: #fff7ea; color: #3a2a1c;
+            box-shadow: 0 3px 0 rgba(58,42,28,.35); display: grid; place-items: center; padding: 0; cursor: pointer; }
+  #sfxBtn svg { width: 22px; height: 22px; } #sfxBtn .x { display: none; } #sfxBtn.off .w { display: none; } #sfxBtn.off .x { display: inline; }
 </style>
 </head>
 <body>
+<button id="sfxBtn" type="button" aria-label="השתקת צלילים" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="currentColor"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <div id="backdrop" hidden></div>
 <div id="view">
 <div id="stage">
@@ -323,11 +399,16 @@
       </div>
     </div>
   </div>
+  <div id="desk3" hidden></div>
+  <div id="desk3chair" hidden><img data-src="chair.webp" alt=""></div>
   <div id="chars"></div>
+  <div id="desk3front" hidden></div>
+  <div id="desk3top" hidden><div id="eater"><div class="pz"></div><div class="pz"></div><div class="pz"></div><div class="pz"></div></div><div id="eatSay"></div></div>
   <div id="kitchenTop" hidden>
   <div id="halo"><i></i></div>
   <div id="phoneHit" role="button" aria-label="הטלפון מצלצל"></div>
   <div id="monHit" role="button" aria-label="המחשב"></div>
+  <div id="mon3Hit" role="button" aria-label="המחשב"></div>
   <div class="tip tr" id="tipPhone"></div>
   <div class="tip" id="tipCrit"></div>
   </div>
@@ -373,7 +454,7 @@
     </div>
     <div class="bottom">
       <div id="skills" aria-label="סקילים">
-        <div class="slot" data-n="1"></div><div class="slot" data-n="2"></div><div class="slot" data-n="3"></div><div class="slot" data-n="4"></div>
+        <div class="slot" data-n="1"></div><div class="slot" data-n="2"></div><div class="slot" data-n="3"></div>
       </div>
     </div>
   </div>
@@ -427,12 +508,34 @@
     </div>
   </div>
 
-  <div class="cardw" id="card3" hidden>
+  <div class="cardw" id="card1c" hidden>
+    <div class="pcard" id="pcard3">
+      <img data-src="pop3-full.webp" alt="ניסיתי לחסוך זמן ולהכין מצגת ב-AI, אבל היא יצאה כל כך גנרית. אפשר ישר לזהות שזה AI. זה כל כך לא אני. הגיע הזמן ש-Claude יכיר אותך טוב יותר.">
+      <div class="scr"></div>
+      <div class="gen"><i>✦</i><b>המצגת שלך מיד מוכנה</b><u></u><small id="genPct">0%</small></div>
+      <div class="cover"></div>
+      <button type="button" class="btn" id="go1c">קדימה</button>
+    </div>
+  </div>
+
+  <div class="cardw" id="card2c" hidden>
     <div class="gcard">
-      <div><span class="eyebrow">10:30</span></div>
-      <h2>כאן נגמר המקטע השני</h2>
-      <p>הסצנה הבאה, "הכל חשוב!", עדיין בפיתוח.</p>
-      <button type="button" class="btn" id="go3">שוב מההתחלה</button>
+      <div class="hero3" id="evo3"></div>
+      <div class="ribbon">סקיל חדש</div>
+      <div class="skill"><i></i>הפוך את Claude לשלוחה שלך</div>
+      <p id="txSkill3"></p>
+      <button type="button" class="btn" id="go2c">ממשיכים</button>
+    </div>
+  </div>
+
+  <div class="cardw" id="card3" hidden>
+    <div class="gcard ad">
+      <span class="kick">סדרת מפגשי Level-up · מבית Lnet-Gada</span>
+      <h2>רוצים להפוך את Claude לשותף החדש שלכם?</h2>
+      <p class="sub">לחסוך זמן ותקציב, ולהפוך לאנשי למידה שמפיקים כמעט הכל בעצמם? יש לנו סדנה במיוחד בשבילכם.</p>
+      <div class="facts"><span>4 מפגשים מעשיים</span><span>ימי א׳ · 18:00</span><span>אונליין ב־Zoom</span><span>עד 10 משתתפים</span></div>
+      <a class="cta" href="https://www.lnet.co.il/contact-us" target="_blank" rel="noopener">להשארת פרטים והורדת הסילבוס המלא</a>
+      <a class="cta wa" id="goShare" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg>לשלוח לחבר/ה בוואטסאפ</a>
     </div>
   </div>
 </div>
@@ -440,6 +543,38 @@
 <div id="dbg" hidden></div>
 
 <script>
+// ---- sound effects (Epidemic Sound): decoded once the player first touches the page, muted with the button in the corner ----
+var SFX = (function () {
+  var NAMES = ['tap', 'pop', 'grab', 'zap', 'boing', 'plug', 'flip', 'stamp', 'buzz', 'evo', 'skill', 'win'];
+  var VOL = { tap: .45, pop: .55, grab: .5, zap: .75, boing: .55, plug: .8, flip: .7, stamp: .75, buzz: .55, evo: .75, skill: .75, win: .75 };
+  var ctx = null, buf = {}, on = true;
+  try { on = localStorage.getItem('sfx') !== '0'; } catch (e) {}
+  function init() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    ctx = new C();
+    NAMES.forEach(function (n) {
+      fetch('sfx/' + n + '.mp3').then(function (r) { return r.arrayBuffer(); })
+        .then(function (b) { ctx.decodeAudioData(b, function (d) { buf[n] = d; }, function () {}); }).catch(function () {});
+    });
+  }
+  function play(n, vol) {
+    if (!on || !ctx || !buf[n]) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    var src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf[n]; g.gain.value = (vol == null ? 1 : vol) * (VOL[n] || 1);
+    src.connect(g); g.connect(ctx.destination); src.start(0);
+  }
+  function set(v) { on = v; try { localStorage.setItem('sfx', v ? '1' : '0'); } catch (e) {} var b = document.getElementById('sfxBtn'); if (b) { b.classList.toggle('off', !v); b.setAttribute('aria-pressed', v ? 'false' : 'true'); } }
+  document.addEventListener('pointerdown', init, true);
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.getElementById('sfxBtn'); set(on);
+    b.addEventListener('click', function (e) { e.stopPropagation(); set(!on); if (on) play('tap'); });
+  });
+  // every button and link taps
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('button, a, .btn'); if (t && t.id !== 'sfxBtn') play('tap'); }, true);
+  return { play: play };
+})();
 (function () {
   var qs = location.search + location.hash;
   var $ = function (id) { return document.getElementById(id); };
@@ -603,10 +738,14 @@
 
   // Wording that addresses the player follows the avatar they chose.
   var TEXT = {
-    woman: { tap2: 'לחצי על המחשב', todo2: 'Claude מת לעזור. חברי אותו למחשב!', plugMe: 'חברי אותי!', please: 'בבקשה תני לי לעזור', pick: 'תבחרי, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה לפתח תכנית הכשרה למנהלים', ask2: 'מה התוצר שתפתחי?', toast: 'שלחתי לך משימה חדשה במייל. תסתכלי?',
+    woman: { skill3: 'נגמרו הימים שצריך "לסדר" אחרי ה-AI\u200F. Claude לומד איך את חושבת, כותבת ועובדת, והתוצר כבר נשמע כמוך.',
+             story3: 'גם כשאני נעזרת ב-AI, הכול יוצא גנרי. זה לא נשמע כמוני.', todo3: 'למדי את Claude איך את עובדת: גררי אליו את הדברים שלך.', teach: 'למדי אותי איך את עובדת!', feed: 'גררי אליי משהו שלך',
+             tap2: 'לחצי על המחשב', todo2: 'Claude מת לעזור. חברי אותו למחשב!', plugMe: 'חברי אותי!', please: 'בבקשה תני לי לעזור', pick: 'תבחרי, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה לפתח תכנית הכשרה למנהלים', ask2: 'מה התוצר שתפתחי?', toast: 'שלחתי לך משימה חדשה במייל. תסתכלי?',
              tapPhone: 'לחצי על הטלפון', catchMe: 'תפסי אותי!', drop: 'לכאן!', todo: 'תפסי את Claude וגררי אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקשי.' },
-    man:   { tap2: 'לחץ על המחשב', todo2: 'Claude מת לעזור. חבר אותו למחשב!', plugMe: 'חבר אותי!', please: 'בבקשה תן לי לעזור', pick: 'תבחר, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה לפתח תכנית הכשרה למנהלים', ask2: 'מה התוצר שתפתח?', toast: 'שלחתי לך משימה חדשה במייל. תסתכל?',
+    man:   { skill3: 'נגמרו הימים שצריך "לסדר" אחרי ה-AI\u200F. Claude לומד איך אתה חושב, כותב ועובד, והתוצר כבר נשמע כמוך.',
+             story3: 'גם כשאני נעזר ב-AI, הכול יוצא גנרי. זה לא נשמע כמוני.', todo3: 'למד את Claude איך אתה עובד: גרור אליו את הדברים שלך.', teach: 'למד אותי איך אתה עובד!', feed: 'גרור אליי משהו שלך',
+             tap2: 'לחץ על המחשב', todo2: 'Claude מת לעזור. חבר אותו למחשב!', plugMe: 'חבר אותי!', please: 'בבקשה תן לי לעזור', pick: 'תבחר, זה לא שיש לך יותר מדי אופציות', story2: 'קיבלת משימה לפתח תכנית הכשרה למנהלים', ask2: 'מה התוצר שתפתח?', toast: 'שלחתי לך משימה חדשה במייל. תסתכל?',
              tapPhone: 'לחץ על הטלפון', catchMe: 'תפוס אותי!', drop: 'לכאן!', todo: 'תפוס את Claude וגרור אותו אל הטלפון.',
              skill: 'Claude יכול לארגן, לסדר, לעזור ואפילו לבצע חלק מהמשימות היומיומיות שלך. לפעמים גם בלי שתבקש.' }
   };
@@ -617,6 +756,7 @@
   function choose(name, quiet) {
     chosen = name; hero = people[name]; T = TEXT[name];
     $('txDo').textContent = T.todo; $('txSkill').textContent = T.skill; $('tipCrit').textContent = T.catchMe;
+    $('txSkill3').textContent = T.skill3;
     $('txDo2').textContent = T.todo2; $('txStory2').textContent = T.story2; $('txAsk2').textContent = T.ask2; $('txSkill2').textContent = 'לא כל צורך חייב להפוך לעוד לומדה. עם Claude אפשר לפתוח מגוון תוצרים, קונספטים ופתרונות למידה.';
     marks();
     var ask = $('askT'), title = name === 'woman' ? 'אני מפתחת למידה' : 'אני מפתח למידה';
@@ -673,8 +813,10 @@
   ];
   var SCENES = {
     1: { spots: SPOTS,  target: PHONE, diveDy: -40, hero: SPOT_PLAY,         wear: 'pj',   from: 420, to: 450, tipAt: [236, 520] },
-    2: { spots: SPOTS2, target: SOCK,  diveDy: 0,   hero: [425, 1252, 0.43], wear: 'work', from: 450, to: 565, tipAt: [150, 615] }
+    2: { spots: SPOTS2, target: SOCK,  diveDy: 0,   hero: [425, 1252, 0.43], wear: 'work', from: 450, to: 565, tipAt: [150, 615] },
+    3: { spots: SPOTS2, target: [512, 1429], diveDy: 0, hero: [430, 1458, 0.72],   wear: 'work', from: 565, to: 660, tipAt: [24, 600], call: [905, 900] }
   };
+  var SCEL = { 1: [$('kitchen')], 2: [$('office')], 3: [$('desk3'), $('desk3chair'), $('desk3front')] };   // what slides when a scene leaves or arrives
   var SC = SCENES[1], SP = SPOTS, TG = PHONE;
   var cs = { ox: 0, oy: 0, mode: 'off', t: 0, spot: null, last: -1, k: 0.22, blinkAt: 0.7, px: 0, py: 0, vx: 0, vy: 0, th: 0, om: 0, tx: 0, ty: 0, ground: 0, fall: 0, fx: 0, fy: 0, fk: 0, walls: false };
   var forced = /spot=(\w+)/.exec(qs), holdPeek = /peek/.test(qs), holdHeld = /held=(-?[\d.]+)/.exec(qs);
@@ -700,7 +842,7 @@
     try { crit.setPointerCapture(ev.pointerId); } catch (e) {}
     var q = toStage(ev);
     heldLayer.appendChild(crit); cs.ox = cs.oy = 0; anchor(TUFT); face('caught');
-    G.idle = 0; cs.mode = 'held'; cs.t = 0; cs.px = cs.tx = q[0]; cs.py = cs.ty = q[1]; cs.vx = cs.vy = 0; cs.th = 0; cs.om = 0;
+    G.idle = 0; SFX.play('grab'); cs.mode = 'held'; cs.t = 0; cs.px = cs.tx = q[0]; cs.py = cs.ty = q[1]; cs.vx = cs.vy = 0; cs.th = 0; cs.om = 0;
     halo.style.opacity = 1;
   });
   crit.addEventListener('pointermove', function (ev) { if (cs.mode === 'held') { var q = toStage(ev); cs.tx = q[0]; cs.ty = q[1]; } });
@@ -708,8 +850,8 @@
     if (cs.mode !== 'held') return;
     G.idle = 0;
     var dx = cs.px - TG[0], dy = (cs.py + 70) - TG[1];
-    if (Math.sqrt(dx * dx + dy * dy) < G.reach) { cs.mode = 'dive'; cs.t = 0; cs.fx = cs.px; cs.fy = cs.py; cs.fk = cs.k; halo.style.opacity = 0; return; }
-    G.fails++; G.reach = Math.min(300, G.reach + 45);
+    if (Math.sqrt(dx * dx + dy * dy) < G.reach) { SFX.play('zap'); cs.mode = 'dive'; cs.t = 0; cs.fx = cs.px; cs.fy = cs.py; cs.fk = cs.k; halo.style.opacity = 0; return; }
+    G.fails++; G.reach = Math.min(300, G.reach + 45); SFX.play('boing');
     cs.mode = 'fall'; cs.t = 0; cs.fall = 0; cs.ground = Math.min(1150, Math.max(cs.py + 60, 930)); halo.style.opacity = .45;
   }
   crit.addEventListener('pointerup', letGo); crit.addEventListener('pointercancel', letGo);
@@ -814,7 +956,7 @@
     for (var i = 0; i < CN; i++) { var u = i / (CN - 1), sag = Math.sin(u * Math.PI); cable.x[i] = cable.px[i] = ax + (h[0] - ax) * u + sag * 130; cable.y[i] = cable.py[i] = Math.min(FLOOR, ay + (h[1] - ay) * u + sag * 60); }
     cable.mode = 'rest'; cable.t = 0; cable.ang = 0; cable.ex = h[0]; cable.ey = h[1];
   }
-  function plugSnap() { cable.mode = 'in'; cable.t = 0; cable.fx = cable.ex; cable.fy = cable.ey; halo.style.opacity = 0; }
+  function plugSnap() { SFX.play('plug'); cable.mode = 'in'; cable.t = 0; cable.fx = cable.ex; cable.fy = cable.ey; halo.style.opacity = 0; }
   function cableFrame(t, dt) {
     var on = cable.mode !== 'off';
     cabSvg.style.display = plugEl.style.display = on ? '' : 'none'; plugHit.style.display = on && G.phase === 'play' ? '' : 'none';
@@ -858,7 +1000,7 @@
     if (G.phase !== 'play' || (cable.mode !== 'rest' && cable.mode !== 'back')) return;
     ev.stopPropagation(); ev.preventDefault();
     try { plugHit.setPointerCapture(ev.pointerId); } catch (e) {}
-    var q = toStage(ev); cable.gx = cable.ex - q[0]; cable.gy = cable.ey - q[1]; cable.tx = cable.ex; cable.ty = cable.ey; cable.mode = 'held'; G.idle = 0; halo.style.opacity = 1;
+    var q = toStage(ev); cable.gx = cable.ex - q[0]; cable.gy = cable.ey - q[1]; cable.tx = cable.ex; cable.ty = cable.ey; cable.mode = 'held'; SFX.play('grab'); G.idle = 0; halo.style.opacity = 1;
   });
   plugHit.addEventListener('pointermove', function (ev) { if (cable.mode === 'held') { var q = toStage(ev); cable.tx = q[0] + cable.gx; cable.ty = q[1] + cable.gy; } });
   function plugDrop() {
@@ -866,9 +1008,119 @@
     G.idle = 0;
     var dx = cable.ex - PLUG_IN[0], dy = cable.ey - PLUG_IN[1];
     if (Math.sqrt(dx * dx + dy * dy) < G.reach) { plugSnap(); return; }
-    G.fails++; G.reach = Math.min(260, G.reach + 45); cable.mode = 'back'; cable.t = 0; cable.fx = cable.ex; cable.fy = cable.ey; halo.style.opacity = .45;
+    G.fails++; G.reach = Math.min(260, G.reach + 45); SFX.play('boing'); cable.mode = 'back'; cable.t = 0; cable.fx = cable.ex; cable.fy = cable.ey; halo.style.opacity = .45;
   }
   plugHit.addEventListener('pointerup', plugDrop); plugHit.addEventListener('pointercancel', plugDrop);
+
+  // ---- scene 3: teach him. The desk from above; the player's own things are dragged to Claude, who eats them and takes something from each. ----
+  var MOUTH = [512, 1429];
+  var OBJS = [ { home: [285, 585, -16], w: 290 }, { home: [730, 625, 11], w: 320 }, { home: [220, 815, 24], w: 270 }, { home: [805, 845, -7], w: 310 } ];   // glasses, notebook and pen, phone, planner
+  var EATLINES = ['עכשיו אני רואה את זה כמוך. יאמי...', 'הסגנון שלך. טעים, קצת חריף!', 'כל הזיכרונות והקונטקסט. יאמי...', 'השגרה שלך. בדיוק בזמן לקינוח.'];
+  var eat = { held: null, count: 0, chew: -1, say: '', sayT: 0, t: 0, reach: 230 }, eater = $('eater'), eatSay = $('eatSay');
+  OBJS.forEach(function (o, i) {
+    var e = document.createElement('div'); e.className = 'ob'; e.innerHTML = '<i></i><u></u>'; $('desk3top').insertBefore(e, eatSay); o.el = e; o.mode = 'home';
+    var im = e.firstChild; im.style.width = im.style.height = o.w + 'px'; im.style.left = im.style.top = (-o.w / 2) + 'px'; im.style.backgroundPosition = (i / 3 * 100) + '% 0';
+    e.addEventListener('pointerdown', function (ev) {
+      if (G.phase !== 'play' || (o.mode !== 'home' && o.mode !== 'back') || eat.held) return;
+      ev.preventDefault(); ev.stopPropagation(); try { e.setPointerCapture(ev.pointerId); } catch (x) {}
+      var q = toStage(ev); o.gx = o.x - q[0]; o.gy = o.y - q[1]; o.tx = o.x; o.ty = o.y; o.mode = 'held'; eat.held = o; G.idle = 0; e.style.zIndex = 5; SFX.play('grab');
+    });
+    e.addEventListener('pointermove', function (ev) { if (o.mode === 'held') { var q = toStage(ev); o.tx = q[0] + o.gx; o.ty = q[1] + o.gy; } });
+    var up = function () {
+      if (o.mode !== 'held') return;
+      eat.held = null; G.idle = 0; o.t = 0; o.fx = o.x; o.fy = o.y; o.fr = o.r;
+      var dx = o.x - MOUTH[0], dy = o.y - MOUTH[1];
+      if (Math.sqrt(dx * dx + dy * dy) < eat.reach) o.mode = 'in'; else { o.mode = 'back'; eat.reach = Math.min(430, eat.reach + 50); SFX.play('boing'); }   // a miss only makes the next one easier
+    };
+    e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+  });
+  // The accessories sit on his head in every pose, because every pose was cut with the same crop. Positions are in the
+  // source image's pixels ([x, y], then the size of the accessory's cell and its turn); the watch follows the wrist, so it has a place per pose.
+  var ACC = [ { at: [510, 800], size: 367, rot: 0 }, { at: [648, 545], size: 240, rot: 25 }, { at: [706, 835], size: 80, rot: -10 },
+              { size: 125, poses: [[760, 890, 28], [735, 985, 60], [735, 950, -10], [815, 925, 80]] } ];
+  function accPlace(a, at) { a.el.style.left = ((at[0] - 40) * 0.9 - 421) + 'px'; a.el.style.top = ((at[1] - 425) * 0.9 - 539) + 'px'; a.el.firstChild.style.transform = 'rotate(' + (at[2] == null ? a.rot : at[2]) + 'deg)'; }
+  ACC.forEach(function (a, i) {
+    var e = document.createElement('div'), w = a.size * 0.9; e.className = 'acc'; e.innerHTML = '<i></i>'; eater.appendChild(e); a.el = e;
+    var im = e.firstChild; im.style.width = im.style.height = w + 'px'; im.style.left = im.style.top = (-w / 2) + 'px'; im.style.backgroundPosition = (i / 3 * 100) + '% 0';
+    accPlace(a, a.at || a.poses[0]);
+  });
+  var eatPz = eater.querySelectorAll('.pz'), eatPoseN = -1, forcePose = /pose=(\d)/.exec(qs);
+  for (var pzi = 0; pzi < 4; pzi++) eatPz[pzi].style.backgroundPosition = (pzi / 3 * 100) + '% 0';
+  // Poses that have a painted "wearing it all" version, and for each the four areas (centre x, y, width, height in the plain image's pixels):
+  // glasses, pen, earbud, watch. The areas must not overlap, so each can be shown on its own, in any order.
+  var ACCIMG = { 3: 'eat-a3.webp' }, ACCREG = { 3: [[483, 796, 366, 180], [598, 400, 130, 180], [696, 794, 60, 116], [778, 933, 120, 150]] }, eatPa = {};
+  Object.keys(ACCIMG).forEach(function (n) { var e = document.createElement('div'); e.className = 'pa'; e.style.backgroundImage = 'url(' + ACCIMG[n] + ')'; e.style.display = 'none'; eater.appendChild(e); eatPa[n] = e; });
+  function eatMask() {
+    for (var n in eatPa) {
+      var e = eatPa[n], R = ACCREG[n], im = [], po = [], si = [];
+      for (var i = 0; i < 4; i++) if (eat.eaten[i]) { im.push('linear-gradient(#000,#000)'); po.push(((R[i][0] - R[i][2] / 2 - 40) * 0.9) + 'px ' + ((R[i][1] - R[i][3] / 2 - 318.5) * 0.9) + 'px'); si.push((R[i][2] * 0.9) + 'px ' + (R[i][3] * 0.9) + 'px'); }
+      e.style.display = im.length ? '' : 'none';
+      e.style.webkitMaskImage = e.style.maskImage = im.join(','); e.style.webkitMaskPosition = e.style.maskPosition = po.join(','); e.style.webkitMaskSize = e.style.maskSize = si.join(',');
+    }
+  }
+  function eatPose(n) { if (n === eatPoseN) return; eatPoseN = n; for (var i = 0; i < 4; i++) eatPz[i].classList.toggle('on', i === n); for (var k in eatPa) eatPa[k].classList.toggle('on', +k === n); }
+  function eatStart() {
+    eat.eaten = [!!forcePose, !!forcePose, !!forcePose, !!forcePose]; eatMask(); eatPoseN = -1; eatPose(0); eat.last = -1;
+    eat.held = null; eat.count = 0; eat.chew = -1; eat.sayT = 0; eat.t = 0; eat.reach = 230; eat.lunge = 0;
+    OBJS.forEach(function (o) { o.tilt = 0; o.mode = 'home'; o.t = 0; o.x = o.home[0]; o.y = o.home[1]; o.r = o.home[2]; o.k = 1; o.el.style.display = ''; o.el.style.zIndex = ''; });
+  }
+  function eatFrame(t, dt) {
+    if (!G.top) return;
+    eat.t += dt;
+    var near = 0;
+    OBJS.forEach(function (o, i) {
+      var u, lift = 0, k = o.k; o.t += dt;
+      if (o.mode === 'home') {   // resting things are never quite still: a slow drift, each on its own beat
+        o.x = o.home[0]; o.y = o.home[1] + Math.sin(t * 1.5 + i * 2.1) * 3; o.r = o.home[2] + Math.sin(t * 1.1 + i * 1.7) * 1.4; o.k = k = 1;
+      }
+      else if (o.mode === 'held') {   // follows the finger and leans into the direction it is being pulled
+        var nx = o.x + (o.tx - o.x) * Math.min(1, dt * 22), ny = o.y + (o.ty - o.y) * Math.min(1, dt * 22);
+        o.tilt += (Math.max(-20, Math.min(20, (nx - o.x) / Math.max(dt, 0.001) * 0.03)) - o.tilt) * Math.min(1, dt * 10);
+        o.x = nx; o.y = ny; o.r += (o.tilt - o.r) * Math.min(1, dt * 12); o.k += (1.12 - o.k) * Math.min(1, dt * 12); k = o.k;
+        var d = Math.sqrt(Math.pow(o.x - MOUTH[0], 2) + Math.pow(o.y - MOUTH[1], 2)); near = Math.max(near, 1 - Math.min(1, d / 620));
+      }
+      else if (o.mode === 'back') {   // a miss springs home with a little overshoot
+        u = back(Math.min(1, o.t / 0.45)); o.x = o.fx + (o.home[0] - o.fx) * u; o.y = o.fy + (o.home[1] - o.fy) * u; o.r = o.fr + (o.home[2] - o.fr) * u; o.k = k = 1.12 - 0.12 * Math.min(1, o.t / 0.45);
+        if (o.t >= 0.45) { o.mode = 'home'; o.el.style.zIndex = ''; }
+      }
+      else if (o.mode === 'in') {   // tossed in: a small arc, speeding up, shrinking and tumbling as it goes
+        var w = Math.min(1, o.t / 0.38); u = w * w; lift = -70 * Math.sin(w * Math.PI);
+        o.x = o.fx + (MOUTH[0] - o.fx) * u; o.y = o.fy + (MOUTH[1] - o.fy) * u; k = o.k * (1 - 0.88 * u); o.r = o.fr + 280 * u; near = 1;
+        if (w >= 1) { SFX.play('pop'); o.mode = 'gone'; o.el.style.display = 'none'; eat.count++; eat.chew = 0; eat.last = i; eat.say = EATLINES[i]; eat.sayT = 3; }
+      }
+      if (o.mode !== 'gone') o.el.style.transform = 'translate(' + o.x + 'px,' + (o.y + lift) + 'px) rotate(' + o.r + 'deg) scale(' + k + ')';
+    });
+    // Claude: everything eases. He leans up as food comes near, gulps, chews in bounces that die down, swallows, and settles.
+    eat.lunge += (near - eat.lunge) * Math.min(1, dt * 9);
+    var sx = 1, sy = 1 + Math.sin(t * 2.6) * 0.012, up = eat.lunge * 44 + Math.sin(t * 2.6) * 4, rot = Math.sin(t * 1.7) * 1.1 * (1 - eat.lunge), pose = eat.lunge > 0.28 ? 1 : eat.count >= OBJS.length ? 3 : 0, c = eat.chew, q;
+    if (c >= 0) {
+      eat.chew = c += dt; rot = 0;
+      if (c < 0.13) { q = Math.sin(c / 0.13 * Math.PI); sy = 1 - 0.11 * q; sx = 1 + 0.08 * q; up = 44 * (1 - c / 0.13) - 10 * q; pose = 1; }                                   // gulp
+      else if (c < 1.0) { var a = (c - 0.13) / 0.87, b = Math.abs(Math.sin(a * Math.PI * 5)) * (1 - 0.55 * a); sy = 1 - 0.06 * b; sx = 1 + 0.045 * b; up = 6 * b; rot = Math.sin(a * Math.PI * 5) * 2.6 * (1 - 0.5 * a); pose = 2; }   // chew
+      else if (c < 1.24) { q = Math.sin((c - 1.0) / 0.24 * Math.PI); sy = 1 + 0.07 * q; sx = 1 - 0.04 * q; up = 16 * q; pose = eat.count >= OBJS.length ? 3 : 0; }           // swallow
+      else {
+        eat.chew = -1;
+        if (eat.last >= 0) { SFX.play('stamp'); eat.eaten[eat.last] = true; eatMask(); burst(MOUTH[0], MOUTH[1] - 150, 10); }   // what he took from it pops onto him
+        if (eat.count >= OBJS.length && G.phase === 'play') setPhase('solved');
+      }
+    }
+    eater.style.transform = 'translateY(' + (-up + (1 - back(Math.min(1, eat.t / 0.45))) * 560) + 'px) rotate(' + rot + 'deg) scale(' + sx + ',' + sy + ')';
+    eatPose(forcePose ? +forcePose[1] : pose);
+    if (eat.sayT > 0) eat.sayT -= dt;
+    var playing = G.phase === 'play' && !eat.held && eat.chew < 0;
+    var txt = eat.sayT > 0 ? eat.say : (playing && !eat.count && eat.t > 0.6 && eat.t < 5.5) ? T.teach : (playing && (G.idle > 3.5 || /tips/.test(qs))) ? T.feed : '';
+    if (txt) { if (eatSay.textContent !== txt) eatSay.textContent = txt; eatSay.classList.add('on'); } else eatSay.classList.remove('on');
+  }
+
+  // Scene 3 popup: three seconds of "generating", then the result.
+  var genTimer = 0, genTick = 0;
+  function playGen() {
+    var pc = $('pcard3'), pct = $('genPct'), t0 = performance.now();
+    clearTimeout(genTimer); clearInterval(genTick); pc.className = 'pcard'; void pc.offsetWidth; pc.className = 'pcard run'; pct.textContent = '0%';
+    genTick = setInterval(function () { var u = Math.min(1, (performance.now() - t0) / 3000), v = u < 0.6 ? u / 0.6 * 72 : u < 0.8 ? 72 + (u - 0.6) / 0.2 * 6 : 78 + (u - 0.8) / 0.2 * 22; pct.textContent = Math.round(v) + '%'; if (u >= 1) clearInterval(genTick); }, 60);
+    SFX.play('zap', .5);
+    genTimer = setTimeout(function () { pc.className = 'pcard done'; if (G.phase === 'card1') SFX.play('pop'); }, 3150);
+  }
 
   // ---- flow: welcome -> pick -> (start) -> intro -> ring -> card1 -> play -> solved -> card2 -> roll -> end ----
   var halo = $('halo'), pscreen = $('pscreen'), badge = $('badge'), clockT = $('clockT');
@@ -883,14 +1135,16 @@
   }
   function clockShow(on) { $('clock').classList.toggle('show', on); }
   function fmt(m) { var h = Math.floor(m / 60), mm = Math.round(m % 60); return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
-  function show(id) { ['card1', 'card2', 'card1b', 'card2b', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
+  function show(id) { ['card1', 'card2', 'card1b', 'card2b', 'card1c', 'card2c', 'card3'].forEach(function (c) { $(c).hidden = c !== id; }); document.body.classList.toggle('card', !!id); }
   function slots() { var s = document.querySelectorAll('.slot'); for (var i = 0; i < s.length; i++) s[i].className = 'slot'; }
   var kitchenReady = false;
-  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; ['woman-pj.webp', 'man-pj.webp', 'office.webp'].forEach(function (u) { var i2 = new Image(); i2.src = u; });
+  function loadKitchen() { if (kitchenReady) return; kitchenReady = true; var im = new Image(); im.src = 'kitchen.webp'; ['woman-pj.webp', 'man-pj.webp', 'office.webp', 'office2.webp', 'desk-top.webp', 'objs.webp', 'eat.webp', 'eat-a3.webp', 'chair.webp', 'evo3.webp?v=2'].forEach(function (u) { var i2 = new Image(); i2.src = u; });
     var lazy = document.querySelectorAll('img[data-src]'); for (var li = 0; li < lazy.length; li++) lazy[li].src = lazy[li].getAttribute('data-src'); $('hlogo').src = 'logo-s.webp'; new Image().src = 'evo.webp'; new Image().src = 'icons.webp'; new Image().src = 'lock.webp'; new Image().src = 'evo2.webp'; }
   function screen(name) {
     $('splash').hidden = name !== 'welcome'; $('backdrop').hidden = name !== 'pick';
-    $('kitchenTop').hidden = name !== 'game'; $('kitchen').hidden = name !== 'game' || G.scene !== 1; $('office').hidden = name !== 'game' || G.scene !== 2;
+    var gm = name === 'game', top3 = G.scene === 3 && G.top;
+    $('kitchenTop').hidden = !gm; $('kitchen').hidden = !gm || G.scene !== 1; $('office').hidden = !gm || G.scene !== 2;
+    $('desk3').hidden = $('desk3chair').hidden = $('desk3front').hidden = !gm || G.scene !== 3 || top3; $('desk3top').hidden = !gm || !top3;
     $('scPick').hidden = name !== 'pick'; $('scGame').hidden = name !== 'game';
     var gd = $('gada'); if (name === 'welcome') gd.setAttribute('hidden', ''); else gd.removeAttribute('hidden');
     gd.style.top = name === 'pick' ? '-.6em' : '';
@@ -913,17 +1167,22 @@
     G.phase = p; G.t = 0; G.idle = 0; G.cs = 0;
     if (p !== 'start' && p !== 'roll' && p !== 'slide') clockShow(false);
     if (p === 'welcome' || p === 'start' || p === 'slide') { cable.mode = 'off'; beg.on = false; }
+    G.top = G.scene === 3 && (p === 'play' || p === 'solved' || p === 'card2' || p === 'end');   // scene 3 switches to the desk seen from above for the game itself
     screen(p === 'welcome' ? 'welcome' : p === 'pick' ? 'pick' : 'game');
-    var two = G.scene === 2;
+    var two = G.scene === 2, three = G.scene === 3;
+    $('skills').style.opacity = G.top && (p === 'play' || p === 'solved') ? 0 : '';   // the tray steps aside while Claude sits at the bottom edge of the desk
+    if (three) { var h3 = SCENES[3].hero; hero.put(h3[0], h3[1], h3[2], G.top ? 0 : 1); }
     if (!(two && (p === 'intro' || p === 'ring'))) $('toast').classList.remove('on'); else if (p === 'ring') $('toast').classList.add('on');
-    stage.classList.toggle('ringing', p === 'ring' && !two);
+    stage.classList.toggle('ringing', p === 'ring' && G.scene === 1);
+    $('mon3Hit').style.pointerEvents = p === 'ring' && three ? 'auto' : 'none';
     $('office').classList.toggle('calling', p === 'ring' && two);
-    $('monGlow').className = two && (p === 'solved' || p === 'card2' || p === 'end') ? 'solved' : '';
+    $('monGlow').className = two && (p === 'solved' || p === 'card2' || p === 'end' || p === 'slide') ? 'solved' : '';
     $('monHit').style.pointerEvents = p === 'ring' && two ? 'auto' : 'none';
     pscreen.className = p === 'ring' ? 'ring' : (p === 'solved' || p === 'card2' || p === 'end' || p === 'roll' || p === 'slide') ? 'solved' : '';
     badge.className = (p === 'ring' || p === 'card1' || p === 'play') ? 'pop' : '';
-    $('phoneHit').style.pointerEvents = p === 'ring' && !two ? 'auto' : 'none';
-    halo.style.opacity = p === 'play' ? .45 : 0;
+    $('phoneHit').style.pointerEvents = p === 'ring' && G.scene === 1 ? 'auto' : 'none';
+    halo.style.opacity = p === 'play' ? .45 : (p === 'ring' && three) ? .9 : 0;
+    if (three) { var hp = p === 'ring' ? SC.call : TG; halo.style.left = hp[0] + 'px'; halo.style.top = hp[1] + 'px'; }   // the ring marks the computer first, Claude's mouth later
     var k;
     for (k in people) people[k].hit.style.pointerEvents = p === 'pick' ? 'auto' : 'none';
     marks();
@@ -938,19 +1197,19 @@
       for (k in people) { if (k === chosen) people[k].put(SC.hero[0], SC.hero[1], SC.hero[2], 1); else people[k].put(0, 0, 0.3, 0); }
       cs.mode = 'off';
     }
-    if (p === 'slide') {   // kitchen -> office: both pictures are up while one slides out and the other slides in
-      var sr = stage.getBoundingClientRect(), half = window.innerWidth / (sr.width / 1024) / 2;
-      G.slideL = 2 * half + 500; G.slideSwap = (half + 60) / G.slideL; G.slid = false;
-      $('office').hidden = false; $('kitchen').style.willChange = $('office').style.willChange = 'transform';
-      $('office').style.transform = 'translateX(' + G.slideL + 'px)';
-      G.clock = 450; G.clockTo = 565; setClock(fmt(450)); hero.lookHold = null; cs.mode = 'off';
+    if (p === 'slide') { SFX.play('flip');   // on to the next scene: both pictures are up while one slides out and the other slides in
+      var sr = stage.getBoundingClientRect(), half = window.innerWidth / (sr.width / 1024) / 2, nx = G.scene + 1;
+      G.slideL = 2 * half + 900; G.slideSwap = (half + 250) / G.slideL; G.slid = false;
+      SCEL[nx].forEach(function (e) { e.hidden = false; e.style.willChange = 'transform'; e.style.transform = 'translateX(' + G.slideL + 'px)'; });
+      SCEL[G.scene].forEach(function (e) { e.style.willChange = 'transform'; });
+      G.clock = SC.to; G.clockTo = SCENES[nx].to; setClock(fmt(G.clock)); hero.lookHold = null; cs.mode = 'off';
     }
-    if (p === 'ring') { G.count = 1; G.nextCount = 0.25; badge.textContent = '1'; hero.lookHold = 5; }
-    if (p === 'card1') { if (two) { show('card1b'); playTiles(); } else { show('card1'); playNotes(); } }
-    if (p === 'play') { show(null); hero.lookHold = null; if (two) { cs.mode = 'off'; beg.on = true; beg.t = 0; beg.win = -1; cableStart(); } else { cs.mode = 'wait'; cs.t = -0.4; } }
+    if (p === 'ring') { SFX.play(G.scene === 1 ? 'buzz' : 'pop'); G.count = 1; G.nextCount = 0.25; badge.textContent = '1'; hero.lookHold = 5; }
+    if (p === 'card1') { if (three) { show('card1c'); playGen(); } else if (two) { show('card1b'); playTiles(); } else { show('card1'); playNotes(); } }
+    if (p === 'play') { show(null); hero.lookHold = null; if (three) { cs.mode = 'off'; eatStart(); } else if (two) { cs.mode = 'off'; beg.on = true; beg.t = 0; beg.win = -1; cableStart(); } else { cs.mode = 'wait'; cs.t = -0.4; } }
     if (p === 'solved') { hero.lookHold = 4; }
-    if (p === 'card2') { if (two) { show('card2b'); openTiles(); } else { show('card2'); playEvo(); } }
-    if (p === 'end') show('card3');
+    if (p === 'card2') { if (three) { show('card2c'); playEvo('evo3', 500); } else if (two) { show('card2b'); openTiles(); } else { show('card2'); playEvo(); } }
+    if (p === 'end') { show('card3'); SFX.play('win'); }
   }
   // Scene 2 popups: the product tiles. Only the first is open; the character sighs at it; after Claude, all of them open.
   var TILES = [
@@ -983,6 +1242,7 @@
   function lockTiles(id, liveFirst) { var ts = $(id).querySelectorAll('.tile'); for (var i = 0; i < ts.length; i++) { ts[i].className = i ? 'tile lock' : liveFirst ? 'tile live' : 'tile'; ts[i].querySelector('.lk').style.backgroundPosition = '0 0'; } return ts; }
   // Unlocking is quiet: the closed lock becomes the open one, the colour fades in, the lock fades out. Nothing moves or changes size.
   function unlock(e) {
+    SFX.play('pop', .5);
     e.querySelector('.lk').style.backgroundPosition = '100% 0'; e.className = 'tile opening';
     setTimeout(function () { if (e.classList.contains('opening')) e.className = 'tile'; }, 260);
   }
@@ -1006,7 +1266,7 @@
   $('tilesA').addEventListener('click', function (ev) {
     var t = ev.target.closest ? ev.target.closest('.tile') : null; if (!t) return;
     if (t === this.children[0]) { tbub.classList.remove('on'); sayIt(); return; }
-    t.classList.remove('no'); void t.offsetWidth; t.classList.add('no');
+    t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); SFX.play('boing', .5);
     var i = Array.prototype.indexOf.call(this.children, t), W = this.offsetWidth, em = parseFloat(getComputedStyle(tbub).fontSize) || 14, half = 5.75 * em + 4;
     tbub.textContent = blocker(i); tbub.style.left = Math.max(half, Math.min(W - half, t.offsetLeft + t.offsetWidth / 2)) + 'px'; tbub.style.top = (t.offsetTop + t.offsetHeight * 0.3) + 'px';
     tbub.classList.remove('on'); void tbub.offsetWidth; tbub.classList.add('on');
@@ -1022,7 +1282,7 @@
     evoFrame(0, id);
     var t0 = 0, last = 0;
     evoTimer = setTimeout(function () {
-      t0 = performance.now();
+      t0 = performance.now(); SFX.play('evo'); setTimeout(function () { if (G.phase === 'card2') SFX.play('skill', .8); }, 1450);
       evoTimer = setInterval(function () {
         var i = Math.min(29, Math.floor((performance.now() - t0) / 77));
         if (i !== last) { last = i; evoFrame(i, id); }
@@ -1050,6 +1310,7 @@
         { transform: 'translate(0,0) scale(1) rotate(' + rot + ')', opacity: 1 }
       ], { duration: calm ? 1 : 520, delay: first + i * gap, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
     }
+    if (!calm) for (i = 0; i < notes.length; i++) (function (n) { setTimeout(function () { if (G.phase === 'card1') SFX.play('pop', .7); }, first + n * gap + 120); })(i);
     noteTimer = setTimeout(function () { box.classList.add('ready'); }, first + (notes.length - 1) * gap + (calm ? 50 : 600));
   }
   function solved() { burst(TG[0], TG[1] - 60, 14); hero.hop(); setPhase('solved'); }
@@ -1058,20 +1319,32 @@
   $('goRandom').addEventListener('click', function () { choose(Math.random() < 0.5 ? 'woman' : 'man', true); wipe(function () { setPhase('start'); }); });
   Object.keys(people).forEach(function (k) { people[k].hit.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'pick') choose(k); }); });
   $('phoneHit').addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'ring') setPhase('card1'); });
+  $('mon3Hit').addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'ring') setPhase('card1'); });
   $('monHit').addEventListener('pointerdown', function (ev) { ev.stopPropagation(); if (G.phase === 'ring') setPhase('card1'); });
   $('go1b').addEventListener('click', function () { setPhase('play'); });
-  $('go2b').addEventListener('click', function () { show(null); document.querySelector('.slot[data-n="2"]').className = 'slot on'; setTimeout(function () { setPhase('end'); }, 900); });
+  $('go2b').addEventListener('click', function () { show(null); document.querySelector('.slot[data-n="2"]').className = 'slot on'; setTimeout(function () { setPhase('slide'); }, 800); });
+  $('go1c').addEventListener('click', function () { wipe(function () { setPhase('play'); }); });   // the view changes to the desk from above behind the cover
+  $('go2c').addEventListener('click', function () { show(null); document.querySelector('.slot[data-n="3"]').className = 'slot on'; setTimeout(function () { setPhase('end'); }, 900); });
   $('go1').addEventListener('click', function () { setPhase('play'); });
   $('go2').addEventListener('click', function () {
     show(null); document.querySelector('.slot[data-n="1"]').className = 'slot on';
     setTimeout(function () { setPhase('slide'); }, 700);   // on to the office: the clock runs while the kitchen slides out and the office slides in
   });
-  $('go3').addEventListener('click', function () { wipe(function () { setPhase('welcome'); }); });
+  // share: WhatsApp opens with the message ready and lets the player pick who gets it
+  (function () {
+    var url = location.origin + location.pathname, msg = 'שיחקתי ב"אני וקלוד", משחקון קצר על יום עבודה של איש/אשת למידה עם Claude. תנסו גם: ' + url;
+    $('goShare').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  })();
   $('view').addEventListener('pointerdown', function () { if (G.phase === 'intro' || G.phase === 'play' || G.phase === 'ring') hero.hop(); });
 
   // hints: only when the player has done nothing for a few seconds
   var tipPhone = $('tipPhone'), tipCrit = $('tipCrit'), HINT_AFTER = 3.5, forceTip = /tips/.test(qs);
   function hintFrame(dt) {
+    if (G.scene === 3) {
+      G.idle = (G.phase === 'play' || G.phase === 'ring') ? G.idle + dt : 0;
+      if (tipPhone.textContent !== T.tap2) tipPhone.textContent = T.tap2;
+      tipPhone.classList.toggle('on', G.phase === 'ring' && (G.idle > HINT_AFTER || forceTip)); tipCrit.classList.remove('on'); return;
+    }   // scene 3 speaks through Claude's own bubble
     var two = G.scene === 2, held = two ? cable.mode === 'held' : cs.mode === 'held';
     G.idle = (G.phase === 'ring' || G.phase === 'play') ? G.idle + dt : 0;
     var late = G.idle > HINT_AFTER || forceTip, onPhone = late && (G.phase === 'ring' || (G.phase === 'play' && held));
@@ -1083,7 +1356,9 @@
     if (peeking && (late || asks)) { tipCrit.style.left = tp[0] + 'px'; tipCrit.style.top = tp[1] + 'px'; tipCrit.className = 'tip ' + tp[2] + ' on'; }
     else tipCrit.classList.remove('on');
   }
+  var holdFlow = /[?&#]hold\b/.test(qs);   // ?hold freezes the story where it is, to look at a moment
   function flowFrame(dt) {
+    if (holdFlow) return;
     G.t += dt;
     // every scene opens with the clock: it pops in above the kitchen, runs to the scene's hour, and leaves
     if (G.phase === 'start') {
@@ -1093,24 +1368,27 @@
       if (G.t > 2.55) setPhase('intro');
     }
     if (G.phase === 'slide') {
+      var nx = G.scene + 1, k1 = SC.hero, k2 = SCENES[nx].hero, L = G.slideL;
       if (G.cs === 0) { clockShow(true); G.cs = 1; }
-      if (G.t > 0.45) { G.clock = Math.min(G.clockTo, G.clock + dt * 115 / 1.55); setClock(fmt(G.clock)); }
-      var u = ease(Math.max(0, Math.min(1, (G.t - 0.7) / 1.2))), L = G.slideL, k1 = SCENES[1].hero, k2 = SCENES[2].hero;
-      $('kitchen').style.transform = 'translateX(' + (-L * u) + 'px)'; $('office').style.transform = 'translateX(' + (L * (1 - u)) + 'px)';
-      if (!G.slid && u >= G.slideSwap) { G.slid = true; hero.wear('work'); }   // the outfit changes while the character is off screen
+      if (G.t > 0.45) { G.clock = Math.min(G.clockTo, G.clock + dt * (G.clockTo - SC.to) / 1.55); setClock(fmt(G.clock)); }
+      var u = ease(Math.max(0, Math.min(1, (G.t - 0.7) / 1.2)));
+      SCEL[G.scene].forEach(function (e) { e.style.transform = 'translateX(' + (-L * u) + 'px)'; });
+      SCEL[nx].forEach(function (e) { e.style.transform = 'translateX(' + (L * (1 - u)) + 'px)'; });
+      if (!G.slid && u >= G.slideSwap) { G.slid = true; hero.wear(SCENES[nx].wear); }   // the outfit changes while the character is off screen
       if (G.slid) hero.put(k2[0] + L * (1 - u), k2[1], k2[2], 1); else hero.put(k1[0] - L * u, k1[1], k1[2], 1);
       if (G.t > 2.5 && G.cs === 1) { clockShow(false); G.cs = 2; }
       if (G.t > 2.85) {
-        $('kitchen').style.transform = $('office').style.transform = ''; $('kitchen').style.willChange = $('office').style.willChange = '';
-        setScene(2); hero.put(k2[0], k2[1], k2[2], 1); setPhase('intro');
+        SCEL[G.scene].concat(SCEL[nx]).forEach(function (e) { e.style.transform = ''; e.style.willChange = ''; });
+        setScene(nx); hero.put(k2[0], k2[1], k2[2], 1); setPhase('intro');
       }
     }
     if (G.phase === 'intro') {
-      if (G.scene === 2) { if (G.t > 0.35) $('toast').classList.add('on'); if (G.t > 2.2) setPhase('ring'); }   // the message stays up until the computer is tapped
+      if (G.scene === 3) { if (G.t > 0.9) setPhase('ring'); }   // scene 3: the computer asks to be tapped
+      else if (G.scene === 2) { if (G.t > 0.35) $('toast').classList.add('on'); if (G.t > 2.2) setPhase('ring'); }   // the message stays up until the computer is tapped
       else if (G.t > 1.0) setPhase('ring');
     }
     if (G.phase === 'ring' && G.count < 10 && G.t > G.nextCount) { G.count++; G.nextCount = G.t + Math.max(0.09, 0.3 - G.count * 0.02); badge.textContent = G.count; badge.className = ''; void badge.offsetWidth; badge.className = 'pop'; }
-    if (G.phase === 'solved' && G.t > 1.5) setPhase('card2');
+    if (G.phase === 'solved' && G.t > (G.scene === 3 ? 3.4 : 1.5)) setPhase('card2');   // scene 3 lingers: time to see him wearing everything he learned
     if (G.phase === 'roll') {   // the same clock moment, running on to the next scene's hour
       if (G.cs === 0) { clockShow(true); G.cs = 1; }
       if (G.t > 0.5) { G.clock = Math.min(G.clockTo, G.clock + dt * 95); setClock(fmt(G.clock)); }
@@ -1122,8 +1400,17 @@
   // ---- main loop ----
   var dbg = $('dbg'), frames = 0, fpsT = 0, fps = 0, t0 = performance.now(), last = t0;
   if (/debug/.test(qs)) dbg.hidden = false;
+  var extraT = 0;
   function frame(now) {
-    var t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    tick((now - t0) / 1000 + extraT, dt);
+    frames++;
+    if (now - fpsT > 500) { fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; if (!dbg.hidden) dbg.textContent = fps + ' fps  ' + G.phase + '\n' + window.innerWidth + 'x' + window.innerHeight + ' @' + window.devicePixelRatio + 'x'; }
+    requestAnimationFrame(frame);
+  }
+  // For scripted checks: run the game forward without waiting for real time (a hidden tab gets very few frames).
+  window.__game = { state: G, step: function (seconds) { for (var n = Math.ceil(seconds / 0.05); n > 0; n--) { extraT += 0.05; tick((performance.now() - t0) / 1000 + extraT, 0.05); } return G.phase; } };
+  function tick(t, dt) {
     flowFrame(dt); hintFrame(dt);
     people.woman.frame(t, dt); people.man.frame(t, dt);
     for (var i = bits.length - 1; i >= 0; i--) {
@@ -1131,10 +1418,7 @@
       if (b.t > 0.9) { b.e.remove(); bits.splice(i, 1); continue; }
       b.e.style.transform = 'translate(' + b.x + 'px,' + b.y + 'px)'; b.e.style.opacity = 1 - b.t / 0.9;
     }
-    critFrame(t, dt); begFrame(t, dt); cableFrame(t, dt);
-    frames++;
-    if (now - fpsT > 500) { fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; if (!dbg.hidden) dbg.textContent = fps + ' fps  ' + G.phase + '\n' + window.innerWidth + 'x' + window.innerHeight + ' @' + window.devicePixelRatio + 'x'; }
-    requestAnimationFrame(frame);
+    critFrame(t, dt); begFrame(t, dt); cableFrame(t, dt); eatFrame(t, dt);
   }
 
   window.addEventListener('load', function () { setTimeout(function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;700;800&display=swap'; document.head.appendChild(l); }, 50); });
@@ -1145,7 +1429,8 @@
   var ph = /phase=(\w+)/.exec(qs);
   if (ph && ph[1] !== 'welcome') {
     if (/scene=2/.test(qs)) { setScene(2); document.querySelector('.slot[data-n="1"]').className = 'slot on'; }
-    if (ph[1] === 'end') { document.querySelector('.slot[data-n="1"]').className = 'slot on'; setClock('09:00'); }
+    if (/scene=3/.test(qs)) { setScene(3); document.querySelector('.slot[data-n="1"]').className = document.querySelector('.slot[data-n="2"]').className = 'slot on'; }
+    if (ph[1] === 'end') { ['1', '2', '3'].forEach(function (n) { document.querySelector('.slot[data-n="' + n + '"]').className = 'slot on'; }); }
     if (ph[1] !== 'pick') setPhase('start');
     if (ph[1] === 'roll') { G.clock = 450; G.clockTo = 540; setClock(fmt(450)); }
     setPhase(ph[1]);
